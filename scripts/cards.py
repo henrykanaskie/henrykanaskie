@@ -49,8 +49,10 @@ rule, dim, balloon, revcloud = bp.rule, bp.dim, bp.balloon, bp.revcloud
 fade, grow, draw_on = bp.fade, bp.grow, bp.draw_on
 sheet, field, defs_hatch = bp.sheet, bp.field, bp.defs_hatch
 
-CARDS = ["titleblock", "general", "bom", "frameworks", "composition",
-         "toolbox"]
+# The rest of the profile is real markdown, laid out by build.py, so search
+# engines and GitHub search can read it and every project name is a link. Only
+# the title block and the composition bar are still drawn.
+CARDS = ["titleblock", "composition"]
 
 
 def _sheet_no(name: str) -> str:
@@ -488,7 +490,7 @@ def _strip_fields(cfg, data):
     return (
         ("STATUS", str(ident.get("status") or DASH), 2.3),
         ("BASED IN", str(ident.get("location") or DASH), 1.7),
-        ("ON THIS SHEET", f"{len(projects)} PARTS, {done} DONE"
+        ("PROJECTS", f"{len(projects)} LISTED, {done} DONE"
          if projects else DASH, 1.6),
         ("LAST PUSH", (age or DASH).upper(), 1.1),
         ("BUILT", _datestr(data.get("generated_at")) or DASH, 1.4),

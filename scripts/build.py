@@ -462,6 +462,80 @@ def card_alt(card: str, cfg: dict, data: dict) -> str:
             + (f' Recent commits: {revs}.' if revs else ""))
 
 
+# ── text sections ────────────────────────────────────────────────────────────
+#
+# Everything below the title block used to be drawn. A drawing is an image, so
+# none of it reached search engines or GitHub search except as alt text, and no
+# project name on it could be clicked. These render the same config as plain
+# markdown instead, so the words are indexable, every repository is a real link,
+# and the table reflows on a phone.
+
+def _cell(v: str) -> str:
+    """A string made safe for one markdown table cell."""
+    return " ".join(str(v).split()).replace("|", "\\|")
+
+
+def _stack(cfg: dict) -> dict:
+    """Project name -> the frameworks it uses, inverted from [[frameworks]].
+
+    The config keys what a project is built on by framework rather than by
+    project, so there is one place to edit. The table wants it the other way
+    round, and inverting here keeps that single source.
+    """
+    out: dict[str, list] = {}
+    for fw in cfg.get("frameworks", []):
+        for name in fw.get("on", []):
+            out.setdefault(str(name), []).append(str(fw.get("name")))
+    return out
+
+
+def about_md(cfg: dict, data: dict) -> str:
+    ab = cfg.get("about", {})
+    body = " ".join(" ".join(ab.get("body", [])).split())
+    lines = [body, ""]
+    lines += [f"- {p}" for p in ab.get("points", [])]
+    if cfg.get("focus"):
+        lines += ["", "**Focus:** " + " · ".join(cfg["focus"])]
+    note = cards.todays_note(cfg, data)
+    if note:
+        lines += ["", f"<sub>Field note: {note}</sub>"]
+    return "\n".join(lines)
+
+
+def projects_md(cfg: dict) -> str:
+    marks = {s["key"]: s.get("mark", "") for s in cfg.get("status", [])}
+    stack = _stack(cfg)
+    rows = ["| Project | What it does | Built with |", "|:--|:--|:--|"]
+    for p in cfg.get("projects", []):
+        name = _cell(p["name"])
+        name = f'**[{name}]({p["repo"]})**' if p.get("repo") else f"**{name}**"
+        pct = round(p["completion"] * 100)
+        state = "done" if p["status"] == "QUALIFIED" else f"{pct}%"
+        mark = marks.get(p["status"], "")
+        status = f"<sub>{mark} {state}</sub>".replace("<sub> ", "<sub>")
+        if not p.get("repo"):
+            status = status.replace("</sub>", " · private</sub>")
+        desc = _cell(p.get("description", ""))
+        if p.get("notes"):
+            desc += "<br><sub>" + " · ".join(_cell(n) for n in p["notes"]) + "</sub>"
+        built = "<br>".join([_cell(p.get("lang", ""))] + stack.get(p["name"], []))
+        rows.append(f"| {name}<br>{status} | {desc} | {built} |")
+    return "\n".join(rows)
+
+
+def legend_md(cfg: dict) -> str:
+    """Only the statuses some project actually carries, in config order."""
+    used = {p["status"] for p in cfg.get("projects", [])}
+    bits = [f'{st.get("mark", "")} {st.get("blurb", st["key"].lower())}'
+            for st in cfg.get("status", []) if st["key"] in used]
+    return " &nbsp;·&nbsp; ".join(bits)
+
+
+def toolbox_md(cfg: dict) -> str:
+    return "\n".join(f'- **{t["name"]}** for {t.get("for", "")}'
+                     for t in cfg.get("tools", []))
+
+
 def render_readme(cfg: dict, data: dict, vers: dict | None = None) -> str:
     tmpl = TEMPLATE.read_text()
     now = data["generated_at"]
@@ -481,14 +555,12 @@ def render_readme(cfg: dict, data: dict, vers: dict | None = None) -> str:
         "WEBSITE_LABEL": ident["website"].split("//")[-1].rstrip("/"),
         "LINK_CHIPS": chip_row(cards.link_chips(cfg), vers,
                                LINK_LABEL, "links"),
-        "REPO_CHIPS": chip_row(cards.repo_chips(cfg, blueprint.GROUNDS["light"]),
-                               vers, REPO_LABEL, "repos"),
         "CARD_TITLEBLOCK": picture("titleblock", card_alt("titleblock", cfg, data), vers),
-        "CARD_GENERAL": picture("general", card_alt("general", cfg, data), vers),
-        "CARD_BOM": picture("bom", card_alt("bom", cfg, data), vers),
-        "CARD_FRAMEWORKS": picture("frameworks", card_alt("frameworks", cfg, data), vers),
         "CARD_COMPOSITION": picture("composition", card_alt("composition", cfg, data), vers),
-        "CARD_TOOLBOX": picture("toolbox", card_alt("toolbox", cfg, data), vers),
+        "ABOUT": about_md(cfg, data),
+        "PROJECTS": projects_md(cfg),
+        "TOOLBOX": toolbox_md(cfg),
+        "LEGEND": legend_md(cfg),
     }
 
     out = tmpl
@@ -577,7 +649,9 @@ def main() -> int:
         # Four chips want a width that fits four across; five want one that fits
         # three then two. Sizing them from the combined list of nine gives both
         # rows the five-chip answer and costs the four-chip row its single line.
-        for rspecs in (cards.link_chips(cfg), cards.repo_chips(cfg, t)):
+        # Only the link row is drawn now. Each project is a real link in the
+        # projects table, which replaced the separate rail of repository chips.
+        for rspecs in (cards.link_chips(cfg),):
             for slug, label, _short, _href, accent in rspecs:
                 # The phone chip keeps the full label. Shortening it to the
                 # designator bought a tidy grid at the cost of telling the
@@ -590,8 +664,7 @@ def main() -> int:
                     (ASSETS / f"chip-{slug}-{suffix}.svg").write_text(svg)
                     written += 1
         for row, rlabel, rspecs in (
-                ("links", LINK_LABEL, cards.link_chips(cfg)),
-                ("repos", REPO_LABEL, cards.repo_chips(cfg, t))):
+                ("links", LINK_LABEL, cards.link_chips(cfg)),):
             svg = cards.chip_rail(cards.rail_width(rlabel), t, label=rlabel)
             xml.dom.minidom.parseString(svg)
             vers[f"rail-{row}-{ground}"] = _version(svg)

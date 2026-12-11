@@ -22,9 +22,14 @@ So a change to the profile is a change to `data/profile.toml` and nothing else.
 `main` that touches `data/profile.toml` or `scripts/`, and again at 13:00 UTC
 daily. Committing generated output by hand only creates a conflict with it.
 
-The six sheets, in order: `titleblock`, `general`, `bom`, `frameworks`,
-`composition`, `toolbox`. Sheet numbers derive from `cards.CARDS`, so reordering
-that list renumbers everything.
+Two things are drawn: `titleblock` and `composition`, in that order. Sheet
+numbers derive from `cards.CARDS`, so reordering that list renumbers everything.
+
+Everything else on the profile is plain markdown that `build.py` writes from the
+same config: the about text, the projects table, and the toolbox. It used to be
+six drawn sheets, and was moved to text so search engines and GitHub search can
+read it, every project name is a link, and the table reflows on a phone. Do not
+move text back into a drawing without a reason that outweighs those three.
 
 ## The rule this drawing set is built on
 

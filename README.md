@@ -13,77 +13,78 @@
 
   LAYOUT NOTE
 
-  There are no markdown headings and no horizontal rules in this file, and that
-  is deliberate. Every sheet carries its own label inside the drawing frame, and
-  the frames already separate one sheet from the next. A GitHub `###` heading
-  set in the default UI font, sitting directly above a monospace drawing, was
-  the single thing making the page read as two documents stapled together.
+  Two things are drawn: the title block, which is the first thing a visitor
+  sees, and the language composition bar. Everything else is plain markdown.
 
-  Links are drawings too. An <img> is inert, so nothing inside a sheet is
-  clickable, and GitHub's sanitiser removes inline <svg>, <object> and <map>.
-  What it keeps is an <a> around a <picture>, so every link on this page is its
-  own small chip SVG wrapped in an anchor. They are emitted with no whitespace
-  between them, because a newline between two inline images renders as a gap.
+  It used to be six drawn sheets, and that had three costs. An image is opaque
+  to search engines and to GitHub search, so almost every word on the profile
+  was invisible except as alt text. Nothing inside a drawing can be clicked, so
+  the project being read about and the link to it were in different places.
+  And six sheets of monospace paragraphs is a lot to read to find one project.
 
-  There is no plain-text copy of the sheets any more. What a screen reader gets
-  is the alt text, so the alt text is written to carry the content rather than
-  to name the picture: the bill of materials lists its parts and their status,
-  the frameworks matrix reads out each framework and what uses it.
-  Keep it that way when adding a sheet.
+  As text, the projects table is indexed, every name is a link, and it reflows
+  on a phone. The drawing still carries the identity at the top.
+
+  The link chips under the title block are emitted with no whitespace between
+  them, because a newline between two inline images renders as a gap.
 -->
 
 <div align="center">
 
 <picture>
-  <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/titleblock-narrow-dark.svg?v=a544a23566">
-  <source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/titleblock-narrow-light.svg?v=c7f9645e0f">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/titleblock-dark.svg?v=1d3277e41e">
-  <img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/titleblock-light.svg?v=356651b46a" alt="Title block. Henry Kanaskie. MACHINE LEARNING · SIGNAL PROCESSING · TOOLS I USE MYSELF. What I have built, what each one does, and why I built it. MS STUDENT, OREGON STATE, CORVALLIS, OREGON. Recent commits: aggregateAnalytics, Lines snapshot 2026-12-11 03:11 UTC; Ground-Control, Judge a local URL by its route when checking claims; animAgent, feat(scene): compact rooms, and a room that says whose it is.">
+  <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/titleblock-narrow-dark.svg?v=10dd25afcd">
+  <source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/titleblock-narrow-light.svg?v=d3c1c5bbf0">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/titleblock-dark.svg?v=34ab46d5fa">
+  <img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/titleblock-light.svg?v=e8a6a05bd9" alt="Title block. Henry Kanaskie. MACHINE LEARNING · SIGNAL PROCESSING · TOOLS I USE MYSELF. What I have built, what each one does, and why I built it. MS STUDENT, OREGON STATE, CORVALLIS, OREGON. Recent commits: aggregateAnalytics, Lines snapshot 2026-12-11 18:56 UTC; Ground-Control, Judge a local URL by its route when checking claims; animAgent, feat(scene): compact rooms, and a room that says whose it is.">
 </picture>
 
 <picture><source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/rail-blank.svg?v=9059e608fe"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/rail-links-dark.svg?v=97d92cb020"><img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/rail-links-light.svg?v=6a349416aa" alt=""></picture><a href="https://henrykanaskie.com"><picture><source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-site-narrow-dark.svg?v=20c4c5c1c8"><source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-site-narrow-light.svg?v=b2cea950d1"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-site-dark.svg?v=5956186fbb"><img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-site-light.svg?v=2f0fec82c8" alt="henrykanaskie.com"></picture></a><a href="https://github.com/henrykanaskie?tab=repositories"><picture><source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-repos-narrow-dark.svg?v=97c99b5425"><source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-repos-narrow-light.svg?v=937b74f8ca"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-repos-dark.svg?v=13d5c8f635"><img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-repos-light.svg?v=98b2e93e34" alt="repositories"></picture></a><a href="SETUP.md"><picture><source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-setup-narrow-dark.svg?v=459a84d22c"><source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-setup-narrow-light.svg?v=b716ad92ac"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-setup-dark.svg?v=e823c0f080"><img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-setup-light.svg?v=78b2aece65" alt="how this is built"></picture></a><a href="data/profile.toml"><picture><source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-source-narrow-dark.svg?v=26f5efe254"><source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-source-narrow-light.svg?v=410f0eba46"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-source-dark.svg?v=4ddaae53c8"><img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-source-light.svg?v=bb53ba5025" alt="the source of truth"></picture></a>
 
-<picture>
-  <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/general-narrow-dark.svg?v=a8ddf22def">
-  <source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/general-narrow-light.svg?v=c8f3ba4aea">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/general-dark.svg?v=0d1523feb7">
-  <img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/general-light.svg?v=b016990288" alt="I'm a computer science student at Oregon State, working on a master's after finishing my undergrad there. Two of the projects below came out of research in the plasma lab: a solver that picks capacitor values for RF matching networks, and signal processing for thruster data. The rest I wrote for myself, because I wanted to use them. Each row of the bill of materials says what a project does, and the entry under it says why I wrote it. Master's in CS at Oregon State. Two years of undergrad research in the plasma lab before that. Six months at DZYNE Technologies, writing embedded C and C++ and the Python test framework around it. Outside of school: photography, skiing, lifting. Focus areas: machine learning, signal processing, embedded C, optimization, time series, FPGA / VHDL, SwiftUI, agents, data pipelines.">
-</picture>
-
-<picture>
-  <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/bom-narrow-dark.svg?v=4f54636f49">
-  <source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/bom-narrow-light.svg?v=1d615a88a9">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/bom-dark.svg?v=fe67eb3497">
-  <img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/bom-light.svg?v=b3c158854e" alt="Bill of materials. Cap_Match_Net, qualified at 100%. Picks the capacitor values for an RF impedance matching network, searching only over parts the lab stocks, so the network it hands back can be built as-is instead of rounded to the nearest real value and checked again. small-shell, qualified at 100%. A Unix shell in C with job control, I/O redirection and signal handling. It is the smallest complete example I have of how a shell hands the terminal to a process group and takes it back, which is the part most write-ups skip. floralytics, qualified at 100%. Ranks the plants worth planting in a given county from the visits recorded in the Oregon Bee Atlas, turning a statewide dataset into an answer for one place. A restoration planner gets a list for where they are planting, not a general guide. accliMate, qualified at 100%. Answers questions about a codebase you have never seen, linking the lines each answer came from so you can check it rather than trust it. A dependency view covers the other day-one question: what else uses the file you are changing. animAgent, qualified at 100%. Shows the Claude Code agents you have running as characters in a pixel-art room, so one glance says whether they are working or waiting on you. It reads hook metadata only and cannot touch an agent, so it is safe to leave open beside them. groupStat, qualified at 100%. Counts the tapbacks in a macOS Messages database and ranks a group chat eight ways, settling the argument with what people reacted to rather than what anyone remembers. It works on a copy and makes no outbound requests of any kind. Ground-Control, flight at 90%. Lists every repository on my disk with its git state, whether an agent is running in it, and its onboarding document. It replaces cd-ing through twenty folders running git status, and says what a project was when I come back to it cold. orchestrate, flight at 90%. Runs a team of Claude Code agents at a project as a dependency graph, starting each one when its upstream reports land. What it saves is the scheduling: the whole pass runs in the right order without me holding the pipeline in my head. GrowthApp, flight at 62%. A habit tracker that draws each streak as a filament of one graph, so a month of history is visible at once in a way a row of checkmarks is not. A WidgetKit suite puts the same view on the home screen. aggregateAnalytics, flight at 60%. A margin-aware Elo model that gives a predicted margin for each NFL game, in the form you can hold against a posted line. Every week's predictions are logged before kickoff, though the log is not committed to the repository yet.">
-</picture>
-
-<picture><source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/rail-blank.svg?v=9059e608fe"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/rail-repos-dark.svg?v=621fb8f42a"><img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/rail-repos-light.svg?v=ffef6631fe" alt=""></picture><a href="https://github.com/henrykanaskie/Cap_Match_Net"><picture><source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-opt-01-narrow-dark.svg?v=8793ecee82"><source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-opt-01-narrow-light.svg?v=b766758828"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-opt-01-dark.svg?v=73fabb660c"><img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-opt-01-light.svg?v=77ea9499da" alt="Cap_Match_Net"></picture></a><a href="https://github.com/henrykanaskie/small-shell"><picture><source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-sys-01-narrow-dark.svg?v=70fd952e8c"><source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-sys-01-narrow-light.svg?v=8cd0a24d9d"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-sys-01-dark.svg?v=bf35265418"><img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-sys-01-light.svg?v=18ba65dcca" alt="small-shell"></picture></a><a href="https://github.com/Kellen-Sullivan/bee-plant-data-exploration"><picture><source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-mdl-02-narrow-dark.svg?v=49a37efed0"><source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-mdl-02-narrow-light.svg?v=f40239cbe4"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-mdl-02-dark.svg?v=7a46209371"><img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-mdl-02-light.svg?v=e65c957f97" alt="floralytics"></picture></a>
-
-<a href="https://github.com/henrykanaskie/accliMate"><picture><source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-app-03-narrow-dark.svg?v=b4a5c65301"><source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-app-03-narrow-light.svg?v=9b565359af"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-app-03-dark.svg?v=9df5a1084c"><img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-app-03-light.svg?v=927b02865a" alt="accliMate"></picture></a><a href="https://github.com/henrykanaskie/animAgent"><picture><source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-app-01-narrow-dark.svg?v=018870e318"><source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-app-01-narrow-light.svg?v=e34b36cd40"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-app-01-dark.svg?v=00a69dee00"><img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-app-01-light.svg?v=1ee5e0b1a9" alt="animAgent"></picture></a><a href="https://github.com/henrykanaskie/Ground-Control"><picture><source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-tul-03-narrow-dark.svg?v=bf1e39aff6"><source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-tul-03-narrow-light.svg?v=c84363713f"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-tul-03-dark.svg?v=7a4e9026fe"><img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-tul-03-light.svg?v=8337403ac4" alt="Ground-Control"></picture></a><a href="https://github.com/henrykanaskie/aggregateAnalytics"><picture><source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-qnt-01-narrow-dark.svg?v=0e4e58a751"><source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-qnt-01-narrow-light.svg?v=ca8a8077a1"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-qnt-01-dark.svg?v=2dafee07a6"><img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/chip-qnt-01-light.svg?v=fdb9a9ec46" alt="aggregateAnalytics"></picture></a>
-
 </div>
+
+I'm a computer science student at Oregon State, working on a master's after finishing my undergrad there. Two of the projects below came out of research in the plasma lab: a solver that picks capacitor values for RF matching networks, and signal processing for thruster data. The rest I wrote for myself, because I wanted to use them. The table below says what each one does and why I wrote it.
+
+- Master's in CS at **Oregon State**. Two years of undergrad research in the plasma lab before that
+- Six months at **DZYNE Technologies**, writing embedded C and C++ and the Python test framework around it
+- Outside of school: photography, skiing, lifting
+
+**Focus:** machine learning · signal processing · embedded C · optimization · time series · FPGA / VHDL · SwiftUI · agents · data pipelines
+
+<sub>Field note: Cap_Match_Net searches E12 values because those are the capacitors the lab stocks.</sub>
+
+### What I've built
+
+| Project | What it does | Built with |
+|:--|:--|:--|
+| **[Cap_Match_Net](https://github.com/henrykanaskie/Cap_Match_Net)**<br><sub>✓ done</sub> | Picks the capacitor values for an RF impedance matching network, searching only over parts the lab stocks, so the network it hands back can be built as-is instead of rounded to the nearest real value and checked again.<br><sub>OR-Tools CP-SAT · E12 series parts only</sub> | Python<br>OR-Tools |
+| **[small-shell](https://github.com/henrykanaskie/small-shell)**<br><sub>✓ done</sub> | A Unix shell in C with job control, I/O redirection and signal handling. It is the smallest complete example I have of how a shell hands the terminal to a process group and takes it back, which is the part most write-ups skip.<br><sub>POSIX job control · SIGTSTP and SIGINT handled · operating systems course</sub> | C<br>POSIX / libc |
+| **[floralytics](https://github.com/Kellen-Sullivan/bee-plant-data-exploration)**<br><sub>✓ done</sub> | Ranks the plants worth planting in a given county from the visits recorded in the Oregon Bee Atlas, turning a statewide dataset into an answer for one place. A restoration planner gets a list for where they are planting, not a general guide.<br><sub>truncated SVD over the Bee Atlas · React + FastAPI · six authors</sub> | Python<br>FastAPI<br>NumPy<br>React<br>MapLibre GL |
+| **[accliMate](https://github.com/henrykanaskie/accliMate)**<br><sub>✓ done</sub> | Answers questions about a codebase you have never seen, linking the lines each answer came from so you can check it rather than trust it. A dependency view covers the other day-one question: what else uses the file you are changing.<br><sub>AST-aware chunking · every answer cites its lines · BeaverHacks 2026</sub> | Python<br>FastAPI<br>tree-sitter<br>ChromaDB<br>PyTorch |
+| **[animAgent](https://github.com/henrykanaskie/animAgent)**<br><sub>✓ done</sub> | Shows the Claude Code agents you have running as characters in a pixel-art room, so one glance says whether they are working or waiting on you. It reads hook metadata only and cannot touch an agent, so it is safe to leave open beside them.<br><sub>reads hook metadata only · 871 tests / 87 suites green</sub> | Swift<br>AppKit<br>SpriteKit |
+| **groupStat**<br><sub>✓ done · private</sub> | Counts the tapbacks in a macOS Messages database and ranks a group chat eight ways, settling the argument with what people reacted to rather than what anyone remembers. It works on a copy and makes no outbound requests of any kind.<br><sub>reads a copy, not the live one · bodies off by default · standard library only</sub> | Python<br>WKWebView<br>Python standard library |
+| **[Ground-Control](https://github.com/henrykanaskie/Ground-Control)**<br><sub>▲ 90%</sub> | Lists every repository on my disk with its git state, whether an agent is running in it, and its onboarding document. It replaces cd-ing through twenty folders running git status, and says what a project was when I come back to it cold.<br><sub>Node standard library, no install step · Swift app shell</sub> | JavaScript<br>WKWebView<br>Node standard library |
+| **orchestrate**<br><sub>▲ 90% · private</sub> | Runs a team of Claude Code agents at a project as a dependency graph, starting each one when its upstream reports land. What it saves is the scheduling: the whole pass runs in the right order without me holding the pipeline in my head.<br><sub>35 agents across 8 teams · calls the local claude CLI</sub> | JavaScript<br>WKWebView<br>Node standard library |
+| **GrowthApp**<br><sub>▲ 62% · private</sub> | A habit tracker that draws each streak as a filament of one graph, so a month of history is visible at once in a way a row of checkmarks is not. A WidgetKit suite puts the same view on the home screen.<br><sub>full WidgetKit suite · shared App Group store · no sync yet</sub> | Swift<br>SwiftUI<br>SwiftData<br>WidgetKit |
+| **[aggregateAnalytics](https://github.com/henrykanaskie/aggregateAnalytics)**<br><sub>▲ 60%</sub> | A margin-aware Elo model that gives a predicted margin for each NFL game, in the form you can hold against a posted line. Every week's predictions are logged before kickoff, though the log is not committed to the repository yet.<br><sub>log not committed yet · 111 tests · walk-forward, not backfit</sub> | Python<br>FastAPI<br>NumPy<br>polars<br>scikit-learn |
+
+<sub>✓ built, working, done &nbsp;·&nbsp; ▲ in active development</sub>
+
+### Toolbox
+
+- **Python** for models, data pipelines, and most of the analysis work
+- **C / C++** for embedded work and the operating-systems projects
+- **Swift** for native macOS and iOS apps, and the app shells around local servers
+- **Node, no deps** for local dashboards, on the standard library so there is no install step
+- **MATLAB** for signal processing for plasma thruster data, in the lab
+- **VHDL** for FPGA modules for reading micro-sensor signals
 
 <div align="center">
 
 <picture>
-  <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/frameworks-narrow-dark.svg?v=c52942ba97">
-  <source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/frameworks-narrow-light.svg?v=d8a5cc5d31">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/frameworks-dark.svg?v=2bd83a8706">
-  <img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/frameworks-light.svg?v=4825c33af0" alt="Frameworks, and which project uses each. WKWebView (bundled with the platform) in groupStat, Ground-Control, orchestrate; Node standard library (bundled with the platform) in Ground-Control, orchestrate; Python standard library (bundled with the platform) in groupStat; SwiftUI (bundled with the platform) in GrowthApp; SwiftData (bundled with the platform) in GrowthApp; WidgetKit (bundled with the platform) in GrowthApp; AppKit (bundled with the platform) in animAgent; SpriteKit (bundled with the platform) in animAgent; POSIX / libc (bundled with the platform) in small-shell; FastAPI (installed) in floralytics, accliMate, aggregateAnalytics; NumPy (installed) in floralytics, aggregateAnalytics; React (installed) in floralytics; MapLibre GL (installed) in floralytics; OR-Tools (installed) in Cap_Match_Net; polars (installed) in aggregateAnalytics; scikit-learn (installed) in aggregateAnalytics; tree-sitter (installed) in accliMate; ChromaDB (installed) in accliMate; PyTorch (installed) in accliMate. 6 of 10 install nothing at all.">
-</picture>
-
-<picture>
-  <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/composition-narrow-dark.svg?v=0a138f8260">
-  <source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/composition-narrow-light.svg?v=fcee7e563e">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/composition-dark.svg?v=476a49fed1">
-  <img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/composition-light.svg?v=d85e0080e3" alt="Language composition: Python 68%, JavaScript 10%, TypeScript 9%, C 7%, Swift 6%, Shell 0%.">
-</picture>
-
-<picture>
-  <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/toolbox-narrow-dark.svg?v=47505665e0">
-  <source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/toolbox-narrow-light.svg?v=f02015a155">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/toolbox-dark.svg?v=2e908a5fc2">
-  <img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/toolbox-light.svg?v=2763b7139f" alt="Toolbox. Python for models, data pipelines, and most of the analysis work; C / C++ for embedded work and the operating-systems projects; Swift for native macOS and iOS apps, and the app shells around local servers; Node, no deps for local dashboards, on the standard library so there is no install step; MATLAB for signal processing for plasma thruster data, in the lab; VHDL for FPGA modules for reading micro-sensor signals.">
+  <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/composition-narrow-dark.svg?v=53d8aef7b0">
+  <source media="(max-width: 500px)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/composition-narrow-light.svg?v=590d66c780">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/composition-dark.svg?v=d18c9882c0">
+  <img src="https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets/composition-light.svg?v=b7a85ab47e" alt="Language composition: Python 68%, JavaScript 10%, TypeScript 9%, C 7%, Swift 6%, Shell 0%.">
 </picture>
 
 <picture>
@@ -92,13 +93,11 @@
 </picture>
 
 <sub>
-6 SHEETS &nbsp;·&nbsp; BUILT 2026-12-11 06:19 UTC<br>
-Drawn from <code>data/profile.toml</code> by <code>scripts/build.py</code>, rebuilt every morning.<br>
-The sheets draw themselves in when they load. Where SMIL is unsupported they arrive finished.
+Built 2026-12-11 23:11 UTC from <code>data/profile.toml</code> by <code>scripts/build.py</code>, rebuilt every morning.
 </sub>
 
 <br><br>
 
-<img src="https://komarev.com/ghpvc/?username=henrykanaskie&style=flat-square&color=1f6feb&labelColor=16202b&label=sheet+views" alt="Sheet views">
+<img src="https://komarev.com/ghpvc/?username=henrykanaskie&style=flat-square&color=1f6feb&labelColor=16202b&label=profile+views" alt="Profile views">
 
 </div>

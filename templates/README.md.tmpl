@@ -13,23 +13,20 @@
 
   LAYOUT NOTE
 
-  There are no markdown headings and no horizontal rules in this file, and that
-  is deliberate. Every sheet carries its own label inside the drawing frame, and
-  the frames already separate one sheet from the next. A GitHub `###` heading
-  set in the default UI font, sitting directly above a monospace drawing, was
-  the single thing making the page read as two documents stapled together.
+  Two things are drawn: the title block, which is the first thing a visitor
+  sees, and the language composition bar. Everything else is plain markdown.
 
-  Links are drawings too. An <img> is inert, so nothing inside a sheet is
-  clickable, and GitHub's sanitiser removes inline <svg>, <object> and <map>.
-  What it keeps is an <a> around a <picture>, so every link on this page is its
-  own small chip SVG wrapped in an anchor. They are emitted with no whitespace
-  between them, because a newline between two inline images renders as a gap.
+  It used to be six drawn sheets, and that had three costs. An image is opaque
+  to search engines and to GitHub search, so almost every word on the profile
+  was invisible except as alt text. Nothing inside a drawing can be clicked, so
+  the project being read about and the link to it were in different places.
+  And six sheets of monospace paragraphs is a lot to read to find one project.
 
-  There is no plain-text copy of the sheets any more. What a screen reader gets
-  is the alt text, so the alt text is written to carry the content rather than
-  to name the picture: the bill of materials lists its parts and their status,
-  the frameworks matrix reads out each framework and what uses it.
-  Keep it that way when adding a sheet.
+  As text, the projects table is indexed, every name is a link, and it reflows
+  on a phone. The drawing still carries the identity at the top.
+
+  The link chips under the title block are emitted with no whitespace between
+  them, because a newline between two inline images renders as a gap.
 -->
 
 <div align="center">
@@ -38,21 +35,23 @@
 
 {{LINK_CHIPS}}
 
-{{CARD_GENERAL}}
-
-{{CARD_BOM}}
-
-{{REPO_CHIPS}}
-
 </div>
+
+{{ABOUT}}
+
+### What I've built
+
+{{PROJECTS}}
+
+<sub>{{LEGEND}}</sub>
+
+### Toolbox
+
+{{TOOLBOX}}
 
 <div align="center">
 
-{{CARD_FRAMEWORKS}}
-
 {{CARD_COMPOSITION}}
-
-{{CARD_TOOLBOX}}
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/{{GITHUB}}/{{GITHUB}}/output/github-snake-dark.svg">
@@ -60,13 +59,11 @@
 </picture>
 
 <sub>
-{{SHEET_COUNT}} SHEETS &nbsp;·&nbsp; BUILT {{BUILT}}<br>
-Drawn from <code>data/profile.toml</code> by <code>scripts/build.py</code>, rebuilt every morning.<br>
-The sheets draw themselves in when they load. Where SMIL is unsupported they arrive finished.
+Built {{BUILT}} from <code>data/profile.toml</code> by <code>scripts/build.py</code>, rebuilt every morning.
 </sub>
 
 <br><br>
 
-<img src="https://komarev.com/ghpvc/?username={{GITHUB}}&style=flat-square&color=1f6feb&labelColor=16202b&label=sheet+views" alt="Sheet views">
+<img src="https://komarev.com/ghpvc/?username={{GITHUB}}&style=flat-square&color=1f6feb&labelColor=16202b&label=profile+views" alt="Profile views">
 
 </div>

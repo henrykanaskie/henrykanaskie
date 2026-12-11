@@ -42,8 +42,8 @@ body = [
   "finishing my undergrad there. Two of the projects below came out of research",
   "in the plasma lab: a solver that picks capacitor values for RF matching",
   "networks, and signal processing for thruster data. The rest I wrote for",
-  "myself, because I wanted to use them. Each row of the bill of materials says",
-  "what a project does, and the entry under it says why I wrote it.",
+  "myself, because I wanted to use them. The table below says what each one",
+  "does and why I wrote it.",
 ]
 
 # The three lines under the prose. Bold with **, as in normal markdown.
