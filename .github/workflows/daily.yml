@@ -1,4 +1,4 @@
-# Rebuilds the profile drawing once a day and commits the result.
+# Rebuilds the profile drawing every three hours and commits the result.
 #
 # scripts/build.py generates everything on the profile from data/profile.toml:
 # the six SVG sheets in assets/, the chips, and README.md itself. This workflow
@@ -8,12 +8,11 @@ name: Daily
 
 on:
   schedule:
-    # 13:00 UTC. GitHub cron is ALWAYS UTC and does not observe daylight saving,
-    # so this lands at 06:00 America/Los_Angeles during PDT and drifts to 05:00
-    # during PST. That is expected. A fixed local hour year-round would need two
-    # cron lines and a date guard, which is not worth it for a card refresh.
-    # See SETUP.md to change the hour.
-    - cron: "0 13 * * *"
+    # Every three hours. The title block lists the latest commits across the
+    # account, and once a day left a push to another repository invisible for
+    # up to a day. Each run commits only if the output changed. GitHub cron is
+    # always UTC.
+    - cron: "0 */3 * * *"
 
   # Manual button in the Actions tab, for when you want it now.
   workflow_dispatch:

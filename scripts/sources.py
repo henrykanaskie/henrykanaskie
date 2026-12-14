@@ -254,26 +254,24 @@ def _fetch_account(user, cache):
 
 
 def _fetch_last_push(user, cache):
-    """The most recent push this account made, to anything.
+    """The most recent push to any of this account's public repositories.
 
-    Read from the public events feed rather than from the repository list,
-    because the events feed is the only source that dates a push to the minute.
-    The feed is capped at 300 events and roughly 90 days; an account quiet for
-    longer than that returns None, which is the correct answer for a field that
-    says how long ago the last push was.
+    Read from each repository's `pushed_at` in the repository list. This used
+    to read the public events feed, which dates a push to the second but runs
+    hours behind: on 2026-12-14 its newest push was from the previous evening
+    while the repository list already showed one from thirteen minutes before.
+    The list is cached for the other channels, so this costs no request.
+
+    The profile repository is skipped, or the build's own rebuild commit would
+    make this read "minutes ago" every time.
     """
-    events = _gh(f"/users/{user}/events/public?per_page=100", cache)
     best = None
-    for event in events:
-        if event.get("type") != "PushEvent":
+    for repo in _gh(f"/users/{user}/repos?per_page=100", cache):
+        name = str(repo.get("name") or "")
+        if not name or repo.get("fork") or name.lower() == user.lower():
             continue
-        at = _iso(event.get("created_at"))
-        if at is None:
-            continue
-        # A full repo path is "owner/name"; the owner is redundant on a card
-        # about this user's own pushes.
-        name = str(event.get("repo", {}).get("name", "")).split("/")[-1]
-        if best is None or at > best["at"]:
+        at = _iso(repo.get("pushed_at"))
+        if at is not None and (best is None or at > best["at"]):
             best = {"repo": name, "at": at}
     return best
 
@@ -312,12 +310,28 @@ def _fetch_revisions(cfg, cache, pushed_at, limit=REVISIONS):
     only source that carries the message, so the row count is deliberately
     small.
 
-    Only projects on the bill of materials are eligible. The table is a record
-    of what changed in the work this drawing set is about, not a feed of
-    everything the account touched, and without that scope the top three rows
-    would be this repository's own daily rebuild commit three times over.
+    Every public, non-fork repository on the account is eligible, plus any
+    project on the bill of materials whose repository lives elsewhere. It used
+    to be the bill of materials only, which meant a new project never appeared
+    here until someone remembered to add it to the config, so the table looked
+    stuck. The profile repository itself is excluded, or its own rebuild
+    commits would fill all three rows.
     """
+    user = str((cfg.get("identity", {}) or {}).get("github", "") or "")
     tracked = _tracked(cfg)
+    seen = {slug.lower() for _name, slug in tracked}
+    try:
+        account = _gh(f"/users/{user}/repos?per_page=100", cache) if user else []
+    except Exception:
+        account = []           # the bill of materials alone is still a table
+    for repo in account:
+        name = str(repo.get("name") or "")
+        slug = f"{user}/{name}"
+        if (not name or repo.get("fork") or repo.get("private")
+                or name.lower() == user.lower() or slug.lower() in seen):
+            continue
+        tracked.append((name, slug))
+        seen.add(slug.lower())
     if not tracked:
         return []
 
