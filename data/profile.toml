@@ -38,7 +38,9 @@ location = "CORVALLIS, OREGON"
 # Prose for the general notes sheet. Written as a list so the line breaks in the
 # file don't become line breaks on the profile. These are joined with spaces.
 body = [
-  "I'm a CS master's student at Oregon State, where I also did my undergrad.",
+  "I am a graduate researcher exploring machine learning applications in electric",
+  "propulsion and medicinal environments at Oregon State University in the Plasma,",
+  "Energy, and Space Propulsion Laboratory.",
   "I'm into ML, data, and optimization, especially when it's aimed at aerospace",
   "or medicine. A couple of the projects below came out of research in the plasma",
   "lab: a solver that picks capacitor values for RF matching networks, and signal",
