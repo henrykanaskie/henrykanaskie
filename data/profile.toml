@@ -23,8 +23,8 @@
 name     = "Henry Kanaskie"
 # The drawing's title block. Set in caps at a large size, so keep it short.
 # It names the subject matter, not a self-description.
-title    = "MACHINE LEARNING · SIGNAL PROCESSING · TOOLS I USE MYSELF"
-tagline  = "What I have built, what each one does, and why I built it."
+title    = "ML FOR AEROSPACE & MEDICINE"
+tagline  = "Stuff I've built, what it does, and why I made it."
 website  = "https://henrykanaskie.com"
 github   = "henrykanaskie"
 
@@ -38,19 +38,19 @@ location = "CORVALLIS, OREGON"
 # Prose for the general notes sheet. Written as a list so the line breaks in the
 # file don't become line breaks on the profile. These are joined with spaces.
 body = [
-  "I'm a computer science student at Oregon State, working on a master's after",
-  "finishing my undergrad there. Two of the projects below came out of research",
-  "in the plasma lab: a solver that picks capacitor values for RF matching",
-  "networks, and signal processing for thruster data. The rest I wrote for",
-  "myself, because I wanted to use them. The table below says what each one",
-  "does and why I wrote it.",
+  "I'm doing my master's in CS at Oregon State, after doing my undergrad there.",
+  "I'm into ML, data, and optimization, especially when it's aimed at aerospace",
+  "or medicine. A couple of the projects below came out of research in the plasma",
+  "lab: a solver that picks capacitor values for RF matching networks, and signal",
+  "processing for thruster data. Most of the rest I built because I wanted to use",
+  "them myself.",
 ]
 
 # The three lines under the prose. Bold with **, as in normal markdown.
 points = [
-  "Master's in CS at **Oregon State**. Two years of undergrad research in the plasma lab before that",
+  "Master's in CS at **Oregon State**, after two years of undergrad research in the plasma lab",
   "Six months at **DZYNE Technologies**, writing embedded C and C++ and the Python test framework around it",
-  "Outside of school: photography, skiing, lifting",
+  "Outside of school: photography, skiing, and lifting",
 ]
 
 
@@ -140,7 +140,7 @@ name       = "Cap_Match_Net"
 lang       = "Python"
 status     = "QUALIFIED"
 completion = 1.00
-description = "Picks the capacitor values for an RF impedance matching network, searching only over parts the lab stocks, so the network it hands back can be built as-is instead of rounded to the nearest real value and checked again."
+description = "Picks capacitor values for an RF impedance matching network, but only from parts the lab has on the shelf. So whatever it gives you, you can build right away instead of rounding to real values and checking it again."
 notes      = ["OR-Tools CP-SAT", "E12 series parts only"]
 repo       = "https://github.com/henrykanaskie/Cap_Match_Net"
 
@@ -150,7 +150,7 @@ name       = "small-shell"
 lang       = "C"
 status     = "QUALIFIED"
 completion = 1.00
-description = "A Unix shell in C with job control, I/O redirection and signal handling. It is the smallest complete example I have of how a shell hands the terminal to a process group and takes it back, which is the part most write-ups skip."
+description = "A Unix shell I wrote in C, with job control, I/O redirection, and signal handling. The tricky part was handing the terminal over to a process group and getting it back, which most write-ups skip."
 notes      = ["POSIX job control", "SIGTSTP and SIGINT handled", "operating systems course"]
 repo       = "https://github.com/henrykanaskie/small-shell"
 
@@ -160,7 +160,7 @@ name       = "floralytics"
 lang       = "Python"
 status     = "QUALIFIED"
 completion = 1.00
-description = "Ranks the plants worth planting in a given county from the visits recorded in the Oregon Bee Atlas, turning a statewide dataset into an answer for one place. A restoration planner gets a list for where they are planting, not a general guide."
+description = "Tells you which plants are worth planting in your county, based on the bee visits recorded in the Oregon Bee Atlas. Instead of a general guide, a restoration planner gets a list for the exact place they're planting."
 notes      = ["truncated SVD over the Bee Atlas", "React + FastAPI", "six authors"]
 repo       = "https://github.com/Kellen-Sullivan/bee-plant-data-exploration"
 
@@ -170,7 +170,7 @@ name       = "accliMate"
 lang       = "Python"
 status     = "QUALIFIED"
 completion = 1.00
-description = "Answers questions about a codebase you have never seen, linking the lines each answer came from so you can check it rather than trust it. A dependency view covers the other day-one question: what else uses the file you are changing."
+description = "Ask it questions about a codebase you've never seen, and every answer links back to the lines it came from so you can check it. There's also a dependency view, so you can see what else uses the file you're about to change."
 notes      = ["AST-aware chunking", "every answer cites its lines", "BeaverHacks 2026"]
 repo       = "https://github.com/henrykanaskie/accliMate"
 
@@ -180,7 +180,7 @@ name       = "animAgent"
 lang       = "Swift"
 status     = "QUALIFIED"
 completion = 1.00
-description = "Shows the Claude Code agents you have running as characters in a pixel-art room, so one glance says whether they are working or waiting on you. It reads hook metadata only and cannot touch an agent, so it is safe to leave open beside them."
+description = "Shows my running Claude Code agents as little characters in a pixel-art room, so I can tell at a glance who's working and who's waiting on me. It only reads hook metadata and can't touch an agent, so it's safe to leave open."
 notes      = ["reads hook metadata only", "871 tests / 87 suites green"]
 repo       = "https://github.com/henrykanaskie/animAgent"
 
@@ -190,7 +190,7 @@ name       = "groupStat"
 lang       = "Python"
 status     = "QUALIFIED"
 completion = 1.00
-description = "Counts the tapbacks in a macOS Messages database and ranks a group chat eight ways, settling the argument with what people reacted to rather than what anyone remembers. It works on a copy and makes no outbound requests of any kind."
+description = "Counts the tapbacks in a macOS Messages database and ranks a group chat eight different ways, so arguments get settled by what people reacted to, not what they remember. It works on a copy and never sends anything anywhere."
 notes      = ["reads a copy, not the live one", "bodies off by default", "standard library only"]
 private    = "private repository"
 
@@ -200,7 +200,7 @@ name       = "Ground-Control"
 lang       = "JavaScript"
 status     = "FLIGHT"
 completion = 0.90
-description = "Lists every repository on my disk with its git state, whether an agent is running in it, and its onboarding document. It replaces cd-ing through twenty folders running git status, and says what a project was when I come back to it cold."
+description = "Lists every repo on my machine with its git state, whether an agent is running in it, and its onboarding doc. I built it so I'd stop cd-ing through twenty folders running git status, and so I remember what a project was when I come back to it."
 notes      = ["Node standard library, no install step", "Swift app shell"]
 repo       = "https://github.com/henrykanaskie/Ground-Control"
 
@@ -210,7 +210,7 @@ name       = "orchestrate"
 lang       = "JavaScript"
 status     = "FLIGHT"
 completion = 0.90
-description = "Runs a team of Claude Code agents at a project as a dependency graph, starting each one when its upstream reports land. What it saves is the scheduling: the whole pass runs in the right order without me holding the pipeline in my head."
+description = "Runs a team of Claude Code agents on a project as a dependency graph, kicking each one off once the agents it depends on report back. It handles the scheduling so I don't have to keep the whole pipeline in my head."
 notes      = ["35 agents across 8 teams", "calls the local claude CLI"]
 private    = "private repository"
 
@@ -220,7 +220,7 @@ name       = "GrowthApp"
 lang       = "Swift"
 status     = "FLIGHT"
 completion = 0.62
-description = "A habit tracker that draws each streak as a filament of one graph, so a month of history is visible at once in a way a row of checkmarks is not. A WidgetKit suite puts the same view on the home screen."
+description = "A habit tracker that draws each streak as a strand in one big graph, so you can see a whole month at once instead of a row of checkmarks. It also has widgets that put the same view on your home screen."
 notes      = ["full WidgetKit suite", "shared App Group store", "no sync yet"]
 private    = "private repository"
 
@@ -230,7 +230,7 @@ name       = "aggregateAnalytics"
 lang       = "Python"
 status     = "FLIGHT"
 completion = 0.60
-description = "A margin-aware Elo model that gives a predicted margin for each NFL game, in the form you can hold against a posted line. Every week's predictions are logged before kickoff, though the log is not committed to the repository yet."
+description = "An Elo model that predicts the margin for every NFL game, in a form you can compare against the betting line. I log each week's picks before kickoff, though that log isn't in the repo yet."
 notes      = ["log not committed yet", "111 tests", "walk-forward, not backfit"]
 repo       = "https://github.com/henrykanaskie/aggregateAnalytics"
 
@@ -263,16 +263,16 @@ mark_last_push = false
 
 [notes]
 field = [
-  "The Bee Atlas records where people went looking, not everywhere bees went. The rankings have to be read with that in mind.",
-  "Cap_Match_Net searches E12 values because those are the capacitors the lab stocks.",
-  "groupStats can read message text, but it is off by default and every board works the same without it.",
-  "aggregateAnalytics writes each week's predictions to a log before kickoff. The log is not committed to the repository yet, which is the next thing to fix.",
-  "Ground Control started as a shell script that listed which repositories had uncommitted changes.",
-  "animAgent reads hook metadata only. It never sees prompt or response text.",
-  "Orchestrate exists because I was retyping the same long prompts into Claude Code for every new project.",
-  "floralytics was written by six students for the Oregon Bee Project.",
-  "The hardest part of GrowthApp so far has been deciding where a node is allowed to sit.",
-  "small-shell was a course project. The signal handling is the part that took the longest.",
+  "The Bee Atlas records where people went looking for bees, not everywhere bees went, so read the rankings with that in mind.",
+  "Cap_Match_Net only searches E12 values because those are the capacitors the lab keeps in stock.",
+  "groupStat can read message text, but that's off by default and every board works fine without it.",
+  "aggregateAnalytics logs each week's predictions before kickoff. Getting that log into the repo is next on my list.",
+  "Ground-Control started out as a shell script that listed which repos had uncommitted changes.",
+  "animAgent only reads hook metadata. It never sees what you type or what the agent says back.",
+  "I built orchestrate because I kept retyping the same long prompts into Claude Code for every new project.",
+  "floralytics was built by six of us for the Oregon Bee Project.",
+  "The hardest part of GrowthApp so far has been figuring out where each node is allowed to sit.",
+  "small-shell started as a course project. Getting the signal handling right took the longest.",
 ]
 
 
@@ -438,25 +438,25 @@ on      = ["accliMate"]
 
 [[tools]]
 name = "Python"
-for  = "models, data pipelines, and most of the analysis work"
+for  = "models, data pipelines, and most of my analysis"
 on   = ["aggregateAnalytics", "floralytics", "Cap_Match_Net"]
 lang = "Python"
 
 [[tools]]
 name = "C / C++"
-for  = "embedded work and the operating-systems projects"
+for  = "embedded work and the OS projects"
 on   = ["small-shell"]
 lang = "C"
 
 [[tools]]
 name = "Swift"
-for  = "native macOS and iOS apps, and the app shells around local servers"
+for  = "native Mac and iOS apps, plus app shells around local servers"
 on   = ["animAgent", "GrowthApp", "groupStat"]
 lang = "Swift"
 
 [[tools]]
 name = "Node, no deps"
-for  = "local dashboards, on the standard library so there is no install step"
+for  = "local dashboards, using just the standard library so there's nothing to install"
 on   = ["Ground-Control", "orchestrate"]
 lang = "JavaScript"
 
@@ -465,12 +465,12 @@ lang = "JavaScript"
 
 [[tools]]
 name = "MATLAB"
-for  = "signal processing for plasma thruster data, in the lab"
+for  = "signal processing on plasma thruster data in the lab"
 on   = []
 
 [[tools]]
 name = "VHDL"
-for  = "FPGA modules for reading micro-sensor signals"
+for  = "FPGA modules that read micro-sensor signals"
 on   = []
 
 
@@ -480,8 +480,8 @@ on   = []
 
 [focus]
 areas = [
-  "machine learning", "signal processing", "embedded C", "optimization",
-  "time series", "FPGA / VHDL", "SwiftUI", "agents", "data pipelines",
+  "machine learning", "data", "optimization", "agentic workflows",
+  "aerospace", "medicine",
 ]
 
 

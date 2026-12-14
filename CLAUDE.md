@@ -103,6 +103,16 @@ the 60/hour anonymous budget:
 
 ## Voice
 
+**Casual, first person.** Chosen by Henry over a direct/technical voice and a
+minimal one: short sentences, plain words, the way he would explain a project
+to a friend ("Picks capacitor values ... but only from parts the lab has on the
+shelf"). Contractions are fine. The rules below about not selling and not
+ending on a catchy line still apply. Never use em or en dashes.
+
+Focus areas are ML, data, optimization, agentic workflows, aerospace and
+medicine, and the title block headline is "ML FOR AEROSPACE & MEDICINE".
+
+
 Each part gets one `description` on the bill of materials: one or two sentences
 covering what it does and what it is useful for, as prose. It is deliberately
 not two fields. Splitting it into a clipped `summary` and a separate `why` was
