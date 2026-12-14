@@ -45,7 +45,7 @@
 
 </div>
 
-I'm doing my master's in CS at Oregon State, after doing my undergrad there. I'm into ML, data, and optimization, especially when it's aimed at aerospace or medicine. A couple of the projects below came out of research in the plasma lab: a solver that picks capacitor values for RF matching networks, and signal processing for thruster data. Most of the rest I built because I wanted to use them myself.
+I'm a CS master's student at Oregon State, where I also did my undergrad. I'm into ML, data, and optimization, especially when it's aimed at aerospace or medicine. A couple of the projects below came out of research in the plasma lab: a solver that picks capacitor values for RF matching networks, and signal processing for thruster data. Most of the rest I built because I wanted to use them myself.
 
 - Master's in CS at **Oregon State**, after two years of undergrad research in the plasma lab
 - Six months at **DZYNE Technologies**, writing embedded C and C++ and the Python test framework around it
@@ -115,7 +115,7 @@ I'm doing my master's in CS at Oregon State, after doing my undergrad there. I'm
 </picture>
 
 <sub>
-Built 2026-12-14 18:38 UTC from <code>data/profile.toml</code> by <code>scripts/build.py</code>, rebuilt every morning.
+Built 2026-12-14 18:44 UTC from <code>data/profile.toml</code> by <code>scripts/build.py</code>, rebuilt every morning.
 </sub>
 
 <br><br>
