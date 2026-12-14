@@ -13,8 +13,10 @@
 
   LAYOUT NOTE
 
-  Two things are drawn: the title block, which is the first thing a visitor
-  sees, and the language composition bar. Everything else is plain markdown.
+  Drawn: the title block, one card per project, and the language composition
+  bar. The about text and the toolbox are plain markdown, and the projects are
+  also written out as a text table inside a <details>, so the words on the
+  cards are indexed even though the cards themselves are images.
 
   It used to be six drawn sheets, and that had three costs. An image is opaque
   to search engines and to GitHub search, so almost every word on the profile
@@ -22,8 +24,9 @@
   the project being read about and the link to it were in different places.
   And six sheets of monospace paragraphs is a lot to read to find one project.
 
-  As text, the projects table is indexed, every name is a link, and it reflows
-  on a phone. The drawing still carries the identity at the top.
+  The fix kept both. Each project card is its own <a> around a <picture>, so
+  the card is the link, and it has a 300px phone layout instead of being
+  scaled down. The text table carries the same content for search.
 
   The link chips under the title block are emitted with no whitespace between
   them, because a newline between two inline images renders as a gap.
@@ -41,9 +44,20 @@
 
 ### What I've built
 
-{{PROJECTS}}
+<div align="center">
+
+{{PART_GRID}}
 
 <sub>{{LEGEND}}</sub>
+
+</div>
+
+<details>
+<summary>The same projects as a table</summary>
+
+{{PROJECTS}}
+
+</details>
 
 ### Toolbox
 

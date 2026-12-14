@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import blueprint  # noqa: E402
 import cards      # noqa: E402
+import parts      # noqa: E402
 import sources    # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -531,6 +532,33 @@ def legend_md(cfg: dict) -> str:
     return " &nbsp;·&nbsp; ".join(bits)
 
 
+def part_grid(cfg: dict, vers: dict) -> str:
+    """The project cards, two to a row, each wrapped in a link to its repo.
+
+    One line per pair with no whitespace inside it, because a newline between
+    two inline images renders as a gap and would push the second card onto its
+    own line on a desktop. Pairs are separated by a blank line.
+    """
+    brk = cards.CHIP_BREAK
+    tiles = []
+    for p in cfg.get("projects", []):
+        stem = parts.slug(p)
+        alt = esc_attr(f'{p["name"]}, {p["status"].lower()} at '
+                       f'{round(p["completion"] * 100)}%. '
+                       f'{p.get("description", "")}')
+        pic = ("<picture>"
+               f'<source media="(max-width: {brk}px) and (prefers-color-scheme: dark)" '
+               f'srcset="{asset_url(stem + "-narrow-dark", vers)}">'
+               f'<source media="(max-width: {brk}px)" '
+               f'srcset="{asset_url(stem + "-narrow-light", vers)}">'
+               f'<source media="(prefers-color-scheme: dark)" '
+               f'srcset="{asset_url(stem + "-dark", vers)}">'
+               f'<img src="{asset_url(stem + "-light", vers)}" alt="{alt}">'
+               "</picture>")
+        tiles.append(f'<a href="{p["repo"]}">{pic}</a>' if p.get("repo") else pic)
+    return "\n\n".join("".join(tiles[i:i + 2]) for i in range(0, len(tiles), 2))
+
+
 def toolbox_md(cfg: dict) -> str:
     return "\n".join(f'- **{t["name"]}** for {t.get("for", "")}'
                      for t in cfg.get("tools", []))
@@ -561,6 +589,7 @@ def render_readme(cfg: dict, data: dict, vers: dict | None = None) -> str:
         "PROJECTS": projects_md(cfg),
         "TOOLBOX": toolbox_md(cfg),
         "LEGEND": legend_md(cfg),
+        "PART_GRID": part_grid(cfg, vers),
     }
 
     out = tmpl
@@ -635,6 +664,17 @@ def main() -> int:
             written += 1
             print(f"  wrote {name}{suffix}-{ground}.svg  {len(svg):>6,} B")
 
+    # One card per project, wide and phone, light and dark.
+    for p in cfg.get("projects", []):
+        for suffix, narrow in (("", False), ("-narrow", True)):
+            for ground, t in blueprint.GROUNDS.items():
+                svg = parts.card(p, cfg, t, narrow=narrow)
+                xml.dom.minidom.parseString(svg)
+                stem = f"{parts.slug(p)}{suffix}-{ground}"
+                vers[stem] = _version(svg)
+                (ASSETS / f"{stem}.svg").write_text(svg)
+                written += 1
+
     blank = cards.blank_rail(blueprint.GROUNDS["light"])
     xml.dom.minidom.parseString(blank)
     vers["rail-blank"] = _version(blank)
@@ -679,7 +719,7 @@ def main() -> int:
                 print(f"  note: the {row} chips are {total:.0f}px against a "
                       f"{README_COL}px column, so they are laid out as {n} "
                       f"rows", file=sys.stderr)
-    print(f"  wrote {written - len(cards.CARDS) * 2} chips")
+    print(f"  wrote {len(cfg.get('projects', [])) * 4} part cards and the link chips")
 
     README.write_text(render_readme(cfg, data, vers))
     print(f"wrote {written} cards and README.md")
