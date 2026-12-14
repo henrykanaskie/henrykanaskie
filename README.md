@@ -115,7 +115,7 @@ I'm doing my master's in CS at Oregon State, after doing my undergrad there. I'm
 </picture>
 
 <sub>
-Built 2026-12-14 18:37 UTC from <code>data/profile.toml</code> by <code>scripts/build.py</code>, rebuilt every morning.
+Built 2026-12-14 18:38 UTC from <code>data/profile.toml</code> by <code>scripts/build.py</code>, rebuilt every morning.
 </sub>
 
 <br><br>
