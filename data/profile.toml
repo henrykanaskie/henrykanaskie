@@ -217,6 +217,16 @@ notes      = ["35 agents across 8 teams", "calls the local claude CLI"]
 private    = "private repository"
 
 [[projects]]
+pn         = "APP-04"
+name       = "research-brain"
+lang       = "Python"
+status     = "FLIGHT"
+completion = 0.90
+description = "A research library that lives on my own computer. Drop in the papers you read and it lays them out as a map, so papers on the same thing sit together, and you can highlight, take notes, and ask questions about everything you've read."
+notes      = ["runs locally, nothing uploaded", "Chrome clipping extension", "no API key needed"]
+repo       = "https://github.com/henrykanaskie/research-brain"
+
+[[projects]]
 pn         = "APP-02"
 name       = "GrowthApp"
 lang       = "Swift"
@@ -275,6 +285,7 @@ field = [
   "floralytics was built by six of us for the Oregon Bee Project.",
   "The hardest part of GrowthApp so far has been figuring out where each node is allowed to sit.",
   "small-shell started as a course project. Getting the signal handling right took the longest.",
+  "research-brain never needs an API key. If you want AI help, it uses one you already have, or a free one.",
 ]
 
 
@@ -370,12 +381,12 @@ on      = ["small-shell"]
 [[frameworks]]
 name    = "FastAPI"
 bundled = false
-on      = ["floralytics", "accliMate", "aggregateAnalytics"]
+on      = ["floralytics", "accliMate", "aggregateAnalytics", "research-brain"]
 
 [[frameworks]]
 name    = "NumPy"
 bundled = false
-on      = ["floralytics", "aggregateAnalytics"]
+on      = ["floralytics", "aggregateAnalytics", "research-brain"]
 
 [[frameworks]]
 name    = "React"
@@ -416,6 +427,21 @@ on      = ["accliMate"]
 name    = "PyTorch"
 bundled = false
 on      = ["accliMate"]
+
+[[frameworks]]
+name    = "pypdf"
+bundled = false
+on      = ["research-brain"]
+
+[[frameworks]]
+name    = "MCP"
+bundled = false
+on      = ["research-brain"]
+
+[[frameworks]]
+name    = "pywebview"
+bundled = false
+on      = ["research-brain"]
 
 
 # ─── TOOLBOX ─────────────────────────────────────────────────────────────────
