@@ -5,7 +5,9 @@ That made the profile legible and also made it look like every other profile.
 These cards put the drawing back, one per project, each wrapped in its own link
 in the README, so the thing you are looking at is the thing you click.
 
-Two are laid side by side on a desktop (2 x 420 inside the 846px column), and
+Two are laid side by side on a desktop. 2 x 400 = 800, because the README
+column is 823px on the repository page and 846px on the profile, and 2 x 420
+wrapped to one card per row on the narrower of the two, and
 the phone gets a 300px reflow of the same card, one per line.
 
 Every mark on a card is a field from profile.toml: designator, name, status,
@@ -17,7 +19,7 @@ one, which is the rule the rest of this set is built on.
 import blueprint as bp
 import cards as c
 
-WIDE_W = 420
+WIDE_W = 400
 NARROW_W = 300
 PAD = 20
 INSET = 10
