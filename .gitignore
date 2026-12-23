@@ -2,3 +2,6 @@
 # here is ever needed at rest.
 __pycache__/
 *.pyc
+
+# macOS folder settings.
+.DS_Store

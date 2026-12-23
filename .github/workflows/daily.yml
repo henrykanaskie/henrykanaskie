@@ -1,7 +1,7 @@
 # Rebuilds the profile drawing every three hours and commits the result.
 #
 # scripts/build.py generates everything on the profile from data/profile.toml:
-# the six SVG sheets in assets/, the chips, and README.md itself. This workflow
+# the SVG cards in assets/, the chips, and README.md itself. This workflow
 # is the only thing that keeps them current; nothing renders at request time.
 
 name: Daily
@@ -23,6 +23,7 @@ on:
     paths:
       - "data/profile.toml"
       - "scripts/**"
+      - "templates/**"
       - ".github/workflows/daily.yml"
 
 permissions:

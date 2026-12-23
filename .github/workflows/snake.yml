@@ -15,7 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Generate snake animation
-        uses: Platane/snk@v3
+        # Pinned to a commit, not a tag: this job can write to the repository
+        # and a tag can be moved. To update, look up the new tag's commit.
+        uses: Platane/snk@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3.5.0
         id: snake
         with:
           github_user_name: henrykanaskie
@@ -33,7 +35,7 @@ jobs:
             dist/github-snake-dark.svg?color_snake=#d7e6f2&color_dots=#16242f,#234563,#2f6494,#3d84c6,#4da3ff
 
       - name: Publish to output branch
-        uses: crazy-max/ghaction-github-pages@v4
+        uses: crazy-max/ghaction-github-pages@df5cc2bfa78282ded844b354faee141f06b41865 # v4.2.0
         with:
           target_branch: output
           build_dir: dist
