@@ -35,7 +35,7 @@ location = "CORVALLIS, OREGON"
 
 
 [about]
-# Prose for the general notes sheet. Written as a list so the line breaks in the
+# The about text on the profile. Written as a list so the line breaks in the
 # file don't become line breaks on the profile. These are joined with spaces.
 body = [
   "I am a graduate researcher exploring machine learning applications in electric",
@@ -112,10 +112,9 @@ blurb = "scaffold and intent"
 #    completion 0.0 to 1.0, and must fall inside that status's band
 #    description
 #               One or two sentences: what the thing does and what it is useful
-#               for, written as prose rather than as two fields. Up to three
-#               lines in the bill of materials' description column, which the
-#               build measures against the real column width and rejects if it
-#               overflows.
+#               for, written as prose rather than as two fields. It has to
+#               fit the project's card, four lines on a desktop and six on a
+#               phone, which the build measures and rejects if it overflows.
 #
 #               This was briefly a terse `summary` plus a separate `why`, and
 #               the pair read like a spec sheet: a clipped noun phrase, then a
@@ -133,8 +132,8 @@ blurb = "scaffold and intent"
 #
 #  What a part is built ON is not here. It lives in [[frameworks]] below, keyed
 #  the other way round: one entry per framework, listing the parts that use it.
-#  That direction is the one the matrix on sheet 4 is drawn from, and keeping a
-#  second copy per project would only be a second thing to forget to update.
+#  Keeping a second copy per project would only be a second thing to forget to
+#  update.
 
 [[projects]]
 pn         = "OPT-01"
@@ -243,23 +242,15 @@ lang       = "Python"
 status     = "FLIGHT"
 completion = 0.60
 description = "An Elo model that predicts the margin for every NFL game, in a form you can compare against the betting line. I log each week's picks before kickoff, though that log isn't in the repo yet."
-notes      = ["log not committed yet", "111 tests", "walk-forward, not backfit"]
+notes      = ["log not committed yet", "walk-forward, not backfit"]
 repo       = "https://github.com/henrykanaskie/aggregateAnalytics"
-
-[bom]
-# Draw a red drafting revision cloud around whichever project was pushed to most
-# recently. It is real drawing practice and the data behind it is real, but red
-# is the loudest mark on the sheet and it moves to a different row every day,
-# which reads as an alarm rather than a note. Set true to bring it back.
-mark_last_push = false
-
 
 # ─── NOTES BLOCK ─────────────────────────────────────────────────────────────
 #
 #  Real drawings carry a numbered notes block. This one is yours to write.
 #
-#  One of these is drawn at the foot of the GENERAL NOTES sheet each day, under
-#  a FIELD NOTE label. One is chosen per day, rotating by date so the same note
+#  One of these is printed under the about text each day, labelled "Field
+#  note". One is chosen per day, rotating by date so the same note
 #  doesn't sit there for a week.
 #
 #  Write them the way you'd annotate your own drawing: one fact about the work,
@@ -307,14 +298,8 @@ github = true
 
 # ─── FRAMEWORKS ──────────────────────────────────────────────────────────────
 #
-#  Drawn on sheet 4 as a cross-reference matrix: frameworks down the side, the
-#  parts of the bill of materials across the top, a mark where one uses the
-#  other. Engineering drawings carry matrices like this because a table of
-#  "project X uses A, B, C" hides the thing you actually want, which is the
-#  shape of the columns: what recurs, what is used once, and which parts share
-#  a stack with which.
-#
-#  The two bands are the point of the sheet.
+#  What each project is built on, keyed by framework. build.py turns it round to
+#  fill the tags on each project card and the "Built with" column of the table.
 #
 #    BUNDLED    ships with the platform. SwiftUI is on every Mac; the Node
 #               standard library arrives with Node. Using it costs nothing and
@@ -322,16 +307,12 @@ github = true
 #    INSTALLED  you have to go and fetch it, and then keep fetching it. A lock
 #               file, a version to pin, a thing that can break on a Tuesday.
 #
-#  Six of the ten parts have nothing at all in the INSTALLED band, and the sheet
-#  does not have to say so in words: those columns are visibly empty. That count
-#  is derived from this table, so it cannot drift.
-#
 #    name     the framework, as it is actually called
 #    bundled  true if it ships with the platform, false if it is installed
 #    on       parts that use it. Names must match the bill of materials
 #
-#  ORDER: the bands are drawn in the order the entries appear, bundled first.
-#  Within a band, most-used first is the readable order.
+#  ORDER: a project lists its frameworks in the order the entries appear here,
+#  and a card draws as many tags as fit and counts the rest.
 
 [[frameworks]]
 name    = "WKWebView"
@@ -391,7 +372,7 @@ on      = ["floralytics", "aggregateAnalytics", "research-brain"]
 [[frameworks]]
 name    = "React"
 bundled = false
-on      = ["floralytics"]
+on      = ["floralytics", "aggregateAnalytics"]
 
 [[frameworks]]
 name    = "MapLibre GL"
@@ -452,7 +433,7 @@ on      = ["research-brain"]
 #  what the tool is. Anyone can read what Python is. The row earns its place by
 #  saying which of these projects would not exist without it.
 #
-#  Languages and runtimes only. A library belongs on the frameworks matrix,
+#  Languages and runtimes only. A library belongs in [[frameworks]],
 #  which already says which parts use it and whether it has to be installed;
 #  repeating three of them here bought nothing but a second place to be wrong.
 #
@@ -460,9 +441,9 @@ on      = ["research-brain"]
 #    for    what I use it for, in one line
 #    on     projects it is used on. Names must match the bill of materials
 #           above, or the build tells you which one is a typo
-#    lang   optional. When set, the row gets the same hatch swatch and colour
-#           that language carries on the composition sheet, so the two sheets
-#           agree about what colour Python is
+#    lang   optional, the language it goes with
+#
+#  The profile prints `name` and `for`. `on` and `lang` are kept as a record.
 
 [[tools]]
 name = "Python"

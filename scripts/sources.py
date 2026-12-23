@@ -7,7 +7,7 @@ anything. The split exists so the renderer can be developed against
 a data problem rather than a rendering one.
 
 The governing rule is that this module never raises. A profile that fails to
-build because someone else's API returned a 502 at 13:00 UTC is worse than a
+build because someone else's API returned a 502 is worse than a
 profile with one dashed "NO DATA" cell, so each channel is fetched inside
 `_channel()`, which converts any failure into a None value and a short line in
 `errors`. The daily workflow therefore has no failure mode that involves an
@@ -37,6 +37,7 @@ import collections
 import datetime as dt
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 
@@ -51,6 +52,10 @@ REVISIONS = 3
 UA = "henrykanaskie-profile-build/1.0 (+https://github.com/henrykanaskie)"
 
 GH = "https://api.github.com"
+
+# Everything outside XML 1.0's character range, plus the C1 controls.
+_NOT_XML = re.compile(
+    "[^\\t\\n\\r\\x20-\\x7e\\xa0-\\ud7ff\\ue000-\\ufffd\\U00010000-\\U0010ffff]")
 
 
 # ── transport ────────────────────────────────────────────────────────────────
@@ -357,7 +362,10 @@ def _fetch_revisions(cfg, cache, pushed_at, limit=REVISIONS):
         commit = (commits[0] or {}).get("commit") or {}
         # Only the subject line. A commit body is paragraphs long and the
         # column is one line, so taking the first line is the honest cut.
+        # Characters XML does not allow are dropped here, because one of them
+        # in somebody's subject would fail the SVG parse and stop the build.
         message = str(commit.get("message") or "").strip().split("\n")[0]
+        message = " ".join(_NOT_XML.sub(" ", message).split())
         at = _iso((commit.get("author") or {}).get("date"))
         if not message or at is None:
             continue
@@ -398,6 +406,7 @@ def _sample(cfg, now):
                       "at": now - dt.timedelta(hours=5)},
         "pushed_at": pushed,
         "revisions": revisions,
+        "sample": True,
         "errors": ["offline: sample data, no network calls made"],
     }
 
@@ -449,6 +458,7 @@ def collect(cfg, *, offline=False):
         "last_push": last_push,
         "pushed_at": pushed_at,
         "revisions": revisions,
+        "sample": False,
         "errors": errors,
     }
 

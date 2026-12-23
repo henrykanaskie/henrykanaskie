@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Phone layouts for five sheets of the drawing set.
+"""Phone layouts for the two sheets of the drawing set.
 
-cards.py owns the wide layouts. This module owns the same five sheets redrawn
+cards.py owns the wide layouts. This module owns the same sheets redrawn
 to cards.NARROW_W, and nothing here changes *what* a sheet says. A phone reader
 and a desktop reader must come away with the same facts; only the fitting is
 different. Where the wide sheet sets two things side by side, this one stacks
@@ -10,11 +10,7 @@ dropped rather than squeezed to four characters.
 
     _titleblock   name shrunk to the measure, each commit folded onto two
                   lines, field strip down to one column
-    _general      the same prose, notes, and focus tags, rewrapped
     _composition  bar full width, legend down to one column
-    _frameworks   the matrix unrolled: one block per framework, with its
-                  parts listed under it as marks and designators
-    _toolbox      each tool as a stacked block instead of a three column row
 
 The usable measure is 264px: NARROW_W less the frame inset on both sides less a
 10px margin inside the frame. Every column here is budgeted from that number,
@@ -45,7 +41,7 @@ SPAN = X1 - X0
 
 
 def _sheet(name, h, t, body, *, defs="", label=""):
-    """The narrow frame. One place so all five agree about inset and width."""
+    """The narrow frame. One place so both agree about inset and width."""
     return bp.sheet(cards.NARROW_W, h, t, body, defs=defs, label=label,
                     sheet_no=cards._sheet_no(name), inset=cards.NARROW_INSET)
 
@@ -158,63 +154,7 @@ def _titleblock(cfg, data, t):
     return _sheet("titleblock", H, t, out, label="TITLE BLOCK")
 
 
-# ── sheet 2: general notes ───────────────────────────────────────────────────
-
-def _general(cfg, data, t):
-    about = cfg.get("about") or {}
-    # The body is wrapped in profile.toml for editing, not for the sheet, so the
-    # file's own line breaks are collapsed out before it is re-wrapped.
-    body = " ".join(" ".join(str(s) for s in (about.get("body") or [])).split())
-    points = [str(p) for p in (about.get("points") or []) if str(p).strip()]
-    areas = [str(a) for a in (cfg.get("focus") or []) if str(a).strip()]
-
-    out, y = "", 48
-    if body:
-        for i, line in enumerate(cards._wrap(body, SPAN, 10)):
-            out += cards._g(cards.D_LETTER + i * 0.04,
-                            bp.text(X0, y, line, t, size=10))
-            y += 14.5
-        y += 6
-
-    if points:
-        if body:
-            out += cards._drawn_rule(X0, y, X1, y, t, cards.D_RULE, w=0.8,
-                                     dur=0.8)
-            y += 20
-        # One gutter for the whole block, sized to the widest number, so the
-        # notes hang off a single margin. _numbered_note carries the bold runs
-        # from the markdown through as weight-600 runs laid end to end.
-        gutter = cards._w(f"{len(points)}. ", 9.5)
-        for i, p in enumerate(points):
-            svg, y = cards._numbered_note(X0, y, SPAN, f"{i + 1}.", p, t,
-                                          cards.D_DATA + i * 0.08, size=9.5,
-                                          lead=13.5, gutter=gutter)
-            out += svg
-            y += 8
-        y += 4
-
-    if areas:
-        out += cards._drawn_rule(X0, y, X1, y, t, cards.D_RULE + 0.08, w=0.8,
-                                 dur=0.8)
-        y += 18
-        out += cards._g(cards.D_LETTER + 0.2,
-                        bp.caps(X0, y, "FOCUS", t, size=7, track=1.1))
-        y += 12
-        # Tags wrap to as many rows as the measure needs. More rows than the
-        # wide sheet is the correct outcome, not a fault.
-        svg, y = cards._focus_strip(X0, y, SPAN, areas, t, cards.D_DATA + 0.3)
-        out += svg
-
-    if not (body or points or areas):
-        out += cards._nodata(X0, 48, SPAN, 46, t, label="NO GENERAL NOTES")
-        y = 94
-
-    H = int(y + 30)
-    return _sheet("general", H, t, out, label="GENERAL NOTES")
-
-
-# ── sheet 7: notes ───────────────────────────────────────────────────────────
-
+# ── sheet 2: material composition ────────────────────────────────────────────
 
 def _composition(cfg, data, t):
     langs = list(data.get("languages") or [])
@@ -302,7 +242,7 @@ def _composition(cfg, data, t):
 
     foot_y = legend_y + max(0, len(segments) - 1) * row_h + 22
     for i, line in enumerate(cards._wrap(
-            "each repo weighted equally · generated and vendored excluded",
+            cards._composition_note(cfg),
             SPAN, 6.9)):
         out += cards._g(cards.D_LETTER + 0.45 + i * 0.04,
                         bp.text(X0, foot_y, line, t, size=6.9, color="faint"))
@@ -313,172 +253,7 @@ def _composition(cfg, data, t):
                   label="MATERIAL COMPOSITION")
 
 
-# ── sheet 4: frameworks ──────────────────────────────────────────────────────
-#
-# The wide sheet is a matrix ten columns across. Ten columns of 62px do not
-# become ten columns of 18px, so the matrix unrolls: one block per framework,
-# its parts listed under it by designator. What is lost is the column reading,
-# which is most of why the matrix exists, so the two bands do the work here
-# instead. A reader still comes away with the thing that matters, which is how
-# short the INSTALLED band is.
-
-FW_ROW_H = 12
-
-
-def _frameworks(cfg, data, t):
-    projects = list(cfg.get("projects") or [])
-    bands = cards._fw_bands(cfg)
-    if not projects or not bands:
-        return _sheet("frameworks", 160, t,
-                      cards._nodata(X0, 46, SPAN, 70, t,
-                                    label="NO FRAMEWORKS LISTED"),
-                      label="FRAMEWORKS")
-
-    out, y = "", 48
-    used_installed = set()
-    for b, (band_label, rows) in enumerate(bands):
-        if b:
-            y += 10
-            out += cards._drawn_rule(X0, y - 6, X1, y - 6, t,
-                                     cards.D_RULE + 0.2, w=1.0, color="rule")
-        out += cards._g(cards.D_LETTER + 0.1 + b * 0.06,
-                        bp.caps(X0, y, band_label, t, size=6.6, track=1.1,
-                                color="soft"))
-        y += 14
-
-        for i, (fw, parts) in enumerate(rows):
-            d = cards.D_DATA + b * 0.3 + i * 0.035
-            if i:
-                out += cards._g(cards.D_RULE + 0.1,
-                                bp.rule(X0, y - 9, X1, y - 9, t, w=0.5,
-                                        opacity=0.5))
-            out += cards._g(d, bp.text(X0, y,
-                                       cards._fit(str(fw.get("name") or cards.DASH),
-                                                  SPAN - 20, 8.2),
-                                       t, size=8.2))
-            out += cards._g(d + 0.08,
-                            bp.text(X1, y, str(len(parts)), t, size=7.2,
-                                    color="soft" if parts else "faint",
-                                    anchor="end"))
-            y += FW_ROW_H
-
-            # The mark and the designator together, so the colour still keys to
-            # the language the way it does on the wide sheet.
-            mx = X0 + 8
-            for part in parts:
-                if not fw.get("bundled"):
-                    used_installed.add(str(part.get("name")))
-                label = str(part.get("pn") or cards.DASH)
-                w = cards._w(label, 6.8, 0.6) + 22
-                if mx + w > X1:
-                    mx = X0 + 8
-                    y += 11
-                j = projects.index(part) if part in projects else 0
-                c = cards._lang_color(cfg, part.get("lang"), t, spare_at=j)
-                out += cards._g(d + 0.1,
-                                f'<rect x="{mx:.1f}" y="{y - 6:.1f}" width="6" '
-                                f'height="6" fill="{c}" stroke="{c}" '
-                                f'stroke-width="0.8" rx="0.8">'
-                                + bp.fade(d + 0.1) + '</rect>')
-                out += cards._g(d + 0.1,
-                                bp.caps(mx + 10, y, label, t, size=6.8,
-                                        track=0.6, color="soft"))
-                mx += w
-            y += 12
-
-    y += 6
-    out += cards._drawn_rule(X0, y - 8, X1, y - 8, t, cards.D_RULE + 0.3,
-                             w=1.2, color="rule")
-    bare = [p for p in projects if str(p.get("name")) not in used_installed]
-    for i, line in enumerate(cards._wrap(
-            f"{len(bare)} of {len(projects)} install nothing at all",
-            SPAN, 8.2)):
-        out += cards._g(cards.D_DATA + 0.7,
-                        bp.text(X0, y + i * 11, line, t, size=8.2, weight=600))
-        y += 11
-    return _sheet("frameworks", y + 22, t, out, label="FRAMEWORKS")
-
-
-# ── sheet 6: toolbox ─────────────────────────────────────────────────────────
-#
-# Three columns will not fit in 264px, so each tool becomes a block instead of a
-# row: name on the swatch line, then the sentence wrapped under it, then the
-# projects. Same content, stacked, which is the rule the whole of this module
-# follows.
-
-def _toolbox(cfg, data, t):
-    tools = list(cfg.get("tools") or [])
-    if not tools:
-        return _sheet("toolbox", 160, t,
-                      cards._nodata(X0, 46, SPAN, 70, t,
-                                    label="NO TOOLS LISTED"), label="TOOLBOX")
-
-    defs = ""
-    for i, tool in enumerate(tools):
-        if tool.get("lang"):
-            defs += bp.defs_hatch(
-                i, cards._lang_color(cfg, tool["lang"], t, spare_at=i),
-                angle=cards.HATCH_ANGLES[i % len(cards.HATCH_ANGLES)],
-                gap=4.5, w=1.1)
-
-    out, y = "", 48
-    for i, tool in enumerate(tools):
-        d = cards.D_DATA + i * 0.06
-        if i:
-            out += cards._g(cards.D_RULE + 0.1,
-                            bp.rule(X0, y - 15, X1, y - 15, t, w=0.6,
-                                    opacity=0.6))
-        if tool.get("lang"):
-            c = cards._lang_color(cfg, tool["lang"], t, spare_at=i)
-            out += cards._g(d, f'<rect x="{X0:.1f}" y="{y-8:.1f}" width="13" '
-                               f'height="10" fill="url(#h{i})" stroke="{c}" '
-                               f'stroke-width="0.9"/>')
-        else:
-            out += cards._g(d, bp.rule(X0 + 2, y - 3, X0 + 11, y - 3, t,
-                                       color="faint", w=1.0, opacity=0.7))
-        out += cards._g(d, bp.text(X0 + 20, y,
-                                   cards._fit(str(tool.get("name") or cards.DASH),
-                                              SPAN - 20, 9), t, size=9,
-                                   weight=600))
-        y += 13
-
-        for line in cards._wrap(str(tool.get("for") or cards.DASH), SPAN, 8.2):
-            out += cards._g(d + 0.04,
-                            bp.text(X0, y, line, t, size=8.2, color="soft"))
-            y += 11
-
-        on = [str(s) for s in (tool.get("on") or []) if str(s).strip()]
-        if on:
-            for line in cards._wrap(" · ".join(on), SPAN - 22, 7.6):
-                out += cards._g(d + 0.08,
-                                bp.caps(X0, y + 1, "on", t, size=6.6,
-                                        track=0.8)
-                                + bp.text(X0 + 22, y + 1, line, t, size=7.6,
-                                          color="soft"))
-                y += 10
-        else:
-            out += cards._g(d + 0.08,
-                            bp.caps(X0, y + 1, "not on this sheet", t, size=6.8,
-                                    track=0.8))
-            y += 10
-        y += 15
-
-    y += 4
-    for i, line in enumerate(cards._wrap(
-            "Projects named here are parts on sheet "
-            f"{cards.CARDS.index('bom') + 1}.", SPAN, 6.9)):
-        out += cards._g(cards.D_LETTER + 0.4,
-                        bp.text(X0, y + i * 10, line, t, size=6.9,
-                                color="faint"))
-        y += 10
-
-    return _sheet("toolbox", y + 22, t, out, defs=defs, label="TOOLBOX")
-
-
 RENDERERS = {
     "titleblock": _titleblock,
-    "general": _general,
     "composition": _composition,
-    "frameworks": _frameworks,
-    "toolbox": _toolbox,
 }

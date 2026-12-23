@@ -11,13 +11,12 @@ of this script holds a project fact, so a wrong status on the profile is a wrong
 status in that one file.
 
 Standard library only, on purpose: the daily workflow installs nothing, so there
-is no dependency that can break the build at 6am while nobody is looking.
+is no dependency that can break the build overnight while nobody is looking.
 """
 
 from __future__ import annotations
 
 import argparse
-import datetime
 import hashlib
 import re
 import sys
@@ -43,7 +42,6 @@ RAW = "https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets
 # Labels on the two chip rails. They read as drawing furniture, so they are set
 # in the same small caps as the zone letters rather than as a sentence.
 LINK_LABEL = "REFERENCES"
-REPO_LABEL = "SOURCE"
 
 # GitHub renders a README into an 846 CSS pixel column on a desktop profile page
 # and 861 in the blob view. Measured, not guessed.
@@ -141,25 +139,16 @@ def validate(cfg: dict) -> None:
                 f"{who}: no 'description'. One or two sentences saying what it "
                 f"does and what it is useful for")
         else:
-            lines = cards.description_lines(description)
-            if lines > cards.DESC_LINES:
+            for layout, lines, cap in parts.description_overflow(description):
                 problems.append(
-                    f"{who}: the description wraps to {lines} lines and the "
-                    f"row holds {cards.DESC_LINES}, so it would be cut with an "
-                    f"ellipsis on the sheet. Trim it")
+                    f"{who}: the description wraps to {lines} lines on the "
+                    f"{layout} card and the card holds {cap}. Trim it")
 
         if p.get("repo") and p.get("private"):
             problems.append(f"{who}: has both 'repo' and 'private'; pick one")
         if len(p.get("notes", [])) > 3:
             problems.append(
                 f"{who}: {len(p['notes'])} notes; three is the most a row fits")
-        run = " · ".join(str(x) for x in (p.get("notes") or []))
-        ncap = cards.notes_capacity()
-        if len(run) > ncap:
-            problems.append(
-                f"{who}: the notes run to {len(run)} characters joined and the "
-                f"row letters {ncap}, so it would be cut with an ellipsis. "
-                f"Trim by {len(run) - ncap}")
 
     # A stray key is the TOML table-binding trap: an array that drifted below a
     # table header and got absorbed by it. It parses cleanly and produces an
@@ -195,10 +184,9 @@ def validate(cfg: dict) -> None:
                 f"[identity] has no '{key}'. It is a field in the title block "
                 f"strip and nothing else can supply it")
 
-    # The frameworks matrix is drawn one row per framework, so a project is on
-    # it only by being named. A part nobody names gets a column of blanks, which
-    # on this sheet reads as "installs nothing and uses nothing", and one of
-    # those two is a claim and the other is an oversight that looks identical.
+    # What a part is built on is keyed by framework, so a project has a stack
+    # only by being named. A part nobody names would list its language alone,
+    # which reads as a claim when it may only be an oversight.
     known = {str(p.get("name", "")) for p in cfg.get("projects", [])}
     seen = set()
     for fw in cfg.get("frameworks", []):
@@ -212,8 +200,8 @@ def validate(cfg: dict) -> None:
         on = fw.get("on") or []
         if not on:
             problems.append(
-                f"framework {who!r}: used by nothing, so it would draw an "
-                f"empty row. Remove it or name the part that uses it")
+                f"framework {who!r}: used by nothing, so it appears "
+                f"nowhere. Remove it or name the part that uses it")
         for name in on:
             if str(name) not in known:
                 problems.append(
@@ -225,10 +213,17 @@ def validate(cfg: dict) -> None:
     if cfg.get("frameworks"):
         for missing in sorted(known - seen):
             problems.append(
-                f"{missing}: named by no framework, so its column on sheet "
-                f"{cards.CARDS.index('frameworks') + 1} would be empty. An "
-                f"empty column there means 'installs nothing', so a part that "
-                f"is merely unlisted reads as a claim")
+                f"{missing}: named by no framework, so its card and its table "
+                f"row would not say what it is built on. Add it to the 'on' "
+                f"list of at least one [[frameworks]] entry")
+
+    for tool in cfg.get("tools", []):
+        for name in tool.get("on") or []:
+            if str(name) not in known:
+                problems.append(
+                    f"tool {tool.get('name', '<unnamed>')!r}: cites '{name}', "
+                    f"which is not a project. Known projects: "
+                    f"{', '.join(sorted(known))}")
 
     weighting = cfg.get("languages", {}).get("weighting", "equal")
     if weighting not in ("equal", "bytes"):
@@ -239,24 +234,6 @@ def validate(cfg: dict) -> None:
         raise ConfigError(
             "profile.toml has %d problem(s):\n  - %s"
             % (len(problems), "\n  - ".join(problems)))
-
-
-def _date(v):
-    """A TOML date, a datetime, or an ISO string, as a plain date. Else None.
-
-    tomllib hands back a real `datetime.date` for an unquoted date, so this is
-    mostly a guard for a value someone quoted by habit.
-    """
-    if v is None:
-        return None
-    if isinstance(v, datetime.datetime):
-        return v.date()
-    if isinstance(v, datetime.date):
-        return v
-    try:
-        return datetime.date.fromisoformat(str(v)[:10])
-    except ValueError:
-        return None
 
 
 def _version(svg: str) -> str:
@@ -314,7 +291,7 @@ def picture(card: str, alt: str, vers: dict, width: str | None = None) -> str:
                 f'srcset="{asset_url(card + "-narrow-light", vers)}">\n')
     out += (f'  <source media="(prefers-color-scheme: dark)" '
             f'srcset="{asset_url(card + "-dark", vers)}">\n'
-            f'  <img src="{asset_url(card + "-light", vers)}" alt="{alt}"{w}>\n'
+            f'  <img src="{asset_url(card + "-light", vers)}" alt="{esc_attr(alt)}"{w}>\n'
             '</picture>')
     return out
 
@@ -407,8 +384,6 @@ def esc_attr(v: str) -> str:
             .replace("<", "&lt;").replace(">", "&gt;"))
 
 
-
-
 def card_alt(card: str, cfg: dict, data: dict) -> str:
     """Alt text that carries the sheet's content, not its name.
 
@@ -417,47 +392,18 @@ def card_alt(card: str, cfg: dict, data: dict) -> str:
     sheet. Kept to one flowing sentence per sheet, because a screen reader reads
     alt text straight through with no punctuation pauses to lean on.
     """
-    if card == "bom":
-        # The row's two description lines go in too. Alt text is the whole of
-        # what a screen reader gets from this sheet, and a list of names and
-        # percentages is the sheet's index rather than its content.
-        parts = " ".join(
-            f'{p["name"]}, {p["status"].lower()} at '
-            f'{round(p["completion"]*100)}%. {p.get("description", "")}'.strip()
-            for p in cfg.get("projects", []))
-        return f"Bill of materials. {parts}" if parts else "Bill of materials, empty."
-    if card == "general":
-        body = " ".join(" ".join(cfg.get("about", {}).get("body", [])).split())
-        pts = ". ".join(x.replace("**", "")
-                        for x in cfg.get("about", {}).get("points", []))
-        foc = ", ".join(cfg.get("focus", []))
-        return f"{body} {pts}. Focus areas: {foc}."
-    if card == "frameworks":
-        bits, used = [], set()
-        for band, rows in cards._fw_bands(cfg):
-            for fw, parts in rows:
-                names = ", ".join(str(p.get("name")) for p in parts)
-                bits.append(f'{fw.get("name")} ({band.lower()}) in {names}')
-                if not fw.get("bundled"):
-                    used |= {str(p.get("name")) for p in parts}
-        projects = cfg.get("projects", [])
-        bare = len({str(p.get("name")) for p in projects} - used)
-        tail = (f" {bare} of {len(projects)} install nothing at all."
-                if projects else "")
-        return ("Frameworks, and which project uses each. "
-                + ("; ".join(bits) + "." if bits else "None listed.") + tail)
+    # An offline build stamps the drawing, and the alt text carries the same
+    # invented figures, so it says so too.
+    stamp = "NOT FOR ISSUE, SAMPLE DATA. " if data.get("sample") else ""
     if card == "composition":
         langs = ", ".join(f"{n} {100*v:.0f}%" for n, v in
                           (data.get("languages") or [])[:6])
-        return f"Language composition: {langs}." if langs else "Language composition, no data."
-    if card == "toolbox":
-        bits = [f'{t["name"]} for {t.get("for", "")}'.rstrip()
-                for t in cfg.get("tools", [])]
-        return "Toolbox. " + ("; ".join(bits) + "." if bits else "Nothing listed.")
+        return (f"{stamp}Language composition: {langs}." if langs
+                else "Language composition, no data.")
     ident = cfg.get("identity", {})
     revs = "; ".join(f'{r["repo"]}, {r["message"]}'
                      for r in (data.get("revisions") or []))
-    return (f'Title block. {ident.get("name")}. {ident.get("title")}. '
+    return (f'{stamp}Title block. {ident.get("name")}. {ident.get("title")}. '
             f'{ident.get("tagline")} {ident.get("status")}, '
             f'{ident.get("location")}.'
             + (f' Recent commits: {revs}.' if revs else ""))
@@ -578,8 +524,7 @@ def render_readme(cfg: dict, data: dict, vers: dict | None = None) -> str:
     subs = {
         "WEBSITE": ident["website"],
         "GITHUB": ident["github"],
-        "BUILT": now.strftime("%Y-%m-%d %H:%M UTC"),
-        "SHEET_COUNT": len(cards.CARDS),
+        "BUILT": now.strftime("%Y-%m-%d"),
         "WEBSITE_LABEL": ident["website"].split("//")[-1].rstrip("/"),
         "LINK_CHIPS": chip_row(cards.link_chips(cfg), vers,
                                LINK_LABEL, "links"),
@@ -592,17 +537,16 @@ def render_readme(cfg: dict, data: dict, vers: dict | None = None) -> str:
         "PART_GRID": part_grid(cfg, vers),
     }
 
-    out = tmpl
-    for k, v in subs.items():
-        out = out.replace("{{" + k + "}}", str(v))
-
-    # A token that survives substitution means the template asked for something
-    # the config no longer provides. Left alone it ships to the profile as
-    # literal "{{FOCUS}}", so it is a build failure rather than a warning.
-    left = sorted(set(re.findall(r"\{\{(\w+)\}\}", out)))
+    # A token with no value means the template asked for something the config no
+    # longer provides. Left alone it ships to the profile as literal
+    # "{{FOCUS}}", so it is a build failure rather than a warning. Checked on
+    # the template and substituted in one pass, so braces inside a value (a
+    # commit subject, say) are text and never a token.
+    token = re.compile(r"\{\{(\w+)\}\}")
+    left = sorted(set(token.findall(tmpl)) - set(subs))
     if left:
-        raise ConfigError("template has unsubstituted tokens: " + ", ".join(left))
-    return out
+        raise ConfigError("template has unknown tokens: " + ", ".join(left))
+    return token.sub(lambda m: str(subs[m.group(1)]), tmpl)
 
 
 # ── main ─────────────────────────────────────────────────────────────────────
@@ -633,11 +577,12 @@ def main() -> int:
         print(f"  degraded: {note}", file=sys.stderr)
 
     # An offline build substitutes sample data that is indistinguishable from
-    # the real thing on the card. Stamp every sheet so an accidental commit is
-    # obvious at a glance rather than three weeks later.
+    # the real thing on the card. Stamp the cards that carry any, so an
+    # accidental commit is obvious at a glance rather than three weeks later.
     if args.offline:
-        print("\n  *** OFFLINE BUILD: cards contain SAMPLE DATA and are\n"
-              "      stamped NOT FOR ISSUE. Do not commit this output.\n",
+        print("\n  *** OFFLINE BUILD: the title block and the language bar\n"
+              "      contain SAMPLE DATA and are stamped NOT FOR ISSUE.\n"
+              "      Do not commit this output.\n",
               file=sys.stderr)
 
     ASSETS.mkdir(exist_ok=True)

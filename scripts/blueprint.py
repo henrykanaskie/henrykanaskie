@@ -156,51 +156,6 @@ def dim(x1, x2, y, label, t, *, color="soft", size=8.5, above=True) -> str:
     return seg
 
 
-def leader(x1, y1, x2, y2, t, *, color="soft", w=0.9) -> str:
-    """A leader line with a dot at the thing it points at."""
-    return (f'<g><circle cx="{x1:.1f}" cy="{y1:.1f}" r="1.8" fill="{t[color]}"/>'
-            f'<path d="M{x1:.1f} {y1:.1f} L{x2:.1f} {y2:.1f}" '
-            f'stroke="{t[color]}" stroke-width="{w}" fill="none"/></g>')
-
-
-def balloon(x, y, s, t, *, r=9, color="soft") -> str:
-    """A circled callout number, as used to key a part to its BOM row."""
-    return (f'<g><circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{t["ground"]}" '
-            f'stroke="{t[color]}" stroke-width="1"/>'
-            f'<text x="{x:.1f}" y="{y+3.2:.1f}" fill="{t[color]}" font-size="9" '
-            f'text-anchor="middle" font-weight="600">{esc(s)}</text></g>')
-
-
-def revcloud(x, y, w, h, t, *, delay=0.0, scallop=7.0) -> str:
-    """A revision cloud: the scalloped outline drafters draw around whatever
-    changed since the last issue of the sheet.
-
-    Always red, on both grounds, because that is the one thing a revision mark
-    is. It is drawn on rather than faded in, so it reads as annotation added
-    after the fact instead of part of the original linework.
-    """
-    pts, per = [], max(1, int(w / scallop))
-    step_x, step_y = w / per, h / max(1, int(h / scallop))
-    per_y = max(1, int(h / scallop))
-    for i in range(per):                       # top, left to right
-        pts.append((x + i * step_x, y, step_x, 0))
-    for i in range(per_y):                     # right, top to bottom
-        pts.append((x + w, y + i * step_y, 0, step_y))
-    for i in range(per):                       # bottom, right to left
-        pts.append((x + w - i * step_x, y + h, -step_x, 0))
-    for i in range(per_y):                     # left, bottom to top
-        pts.append((x, y + h - i * step_y, 0, -step_y))
-
-    d = f"M{x:.1f} {y:.1f}"
-    for px, py, dx, dy in pts:
-        # Each scallop is a half-circle bulging outward from the rectangle.
-        d += f" A {abs(dx or dy)/2:.1f} {abs(dx or dy)/2:.1f} 0 0 1 {px+dx:.1f} {py+dy:.1f}"
-    length = 2 * (w + h) * 1.6                 # arcs are longer than the chord
-    return (f'<path d="{d}" fill="none" stroke="{t["red"]}" stroke-width="1.1" '
-            f'stroke-linecap="round" stroke-dasharray="{length:.0f}" '
-            f'stroke-dashoffset="0">{draw_on(length, delay, 1.1)}</path>')
-
-
 # ── fills ────────────────────────────────────────────────────────────────────
 
 def defs_hatch(idx: int, color: str, *, angle=45, gap=5, w=0.9) -> str:

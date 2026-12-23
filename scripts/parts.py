@@ -11,7 +11,7 @@ wrapped to one card per row on the narrower of the two, and
 the phone gets a 300px reflow of the same card, one per line.
 
 Every mark on a card is a field from profile.toml: designator, name, status,
-completion, language, the first sentence of the description, and the
+completion, language, the description, and the
 frameworks the part is named on. Nothing is drawn because a card usually has
 one, which is the rule the rest of this set is built on.
 """
@@ -25,13 +25,25 @@ PAD = 20
 INSET = 10
 
 
-def _first_sentences(s: str, limit: int) -> str:
-    """As many whole sentences as fit in `limit` characters, at least one."""
-    out = ""
-    for sent in s.replace(". ", ".\n").split("\n"):
-        if out and len(out) + 1 + len(sent) > limit:
-            break
-        out = f"{out} {sent}".strip()
+def _desc_metrics(narrow: bool) -> tuple:
+    """(measure, font size, leading, line cap) for a card's description."""
+    return ((NARROW_W - 2 * PAD, 9.2, 13.0, 6) if narrow
+            else (WIDE_W - 2 * PAD, 9.6, 13.5, 4))
+
+
+def description_overflow(text: str) -> list:
+    """The layouts a description does not fit, as (layout, lines, cap).
+
+    Exported so build.py can reject one that would be cut on a card. Measured
+    by wrapping rather than by counting characters, because the wrap is what
+    decides whether the card holds it.
+    """
+    out = []
+    for layout, narrow in (("desktop", False), ("phone", True)):
+        px, size, _lead, cap = _desc_metrics(narrow)
+        n = len(c._wrap(" ".join(str(text).split()), px, size))
+        if n > cap:
+            out.append((layout, n, cap))
     return out
 
 
@@ -111,16 +123,10 @@ def card(p: dict, cfg: dict, t: dict, *, narrow: bool = False) -> str:
     body += c._grow_bar(x0, by, px * p["completion"], 7, "url(#hs)",
                         c.D_DATA + 0.1, stroke=scol, sw=0.9)
 
-    # What it does: whole sentences, wrapped, with a hard line cap so every
-    # card in the grid is the same height.
-    size, lead = (9.2, 13.0) if narrow else (9.6, 13.5)
-    maxl = 5 if narrow else 4
-    desc = _first_sentences(" ".join(p.get("description", "").split()),
-                            c._chars_per_line(px, size) * maxl)
-    lines = c._wrap(desc, px, size)
-    if len(lines) > maxl:
-        lines = lines[:maxl]
-        lines[-1] = c._fit(lines[-1] + " …", px, size)
+    # What it does. Every card reserves the full line cap, so the grid stays one
+    # height; build.py rejects a description that needs more.
+    _px, size, lead, maxl = _desc_metrics(narrow)
+    lines = c._wrap(" ".join(p.get("description", "").split()), px, size)
     dy = 116
     for i, ln in enumerate(lines):
         body += c._g(c.D_DATA + 0.15 + i * 0.04,

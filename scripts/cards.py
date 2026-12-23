@@ -45,7 +45,7 @@ except ModuleNotFoundError:             # imported as part of a package
     from . import blueprint as bp
 
 esc, text, caps = bp.esc, bp.text, bp.caps
-rule, dim, balloon, revcloud = bp.rule, bp.dim, bp.balloon, bp.revcloud
+rule, dim = bp.rule, bp.dim
 fade, grow, draw_on = bp.fade, bp.grow, bp.draw_on
 sheet, field, defs_hatch = bp.sheet, bp.field, bp.defs_hatch
 
@@ -147,39 +147,6 @@ def _wrap(s, px, size, track=0.0):
     return [s[a:b] for a, b in _wrap_spans(s, px, size, track)]
 
 
-def _demark(s):
-    """Strip markdown `**bold**` markers, keeping track of what was inside.
-
-    Returns the plain text and a per-character flag saying whether that
-    character was emphasised. The markers must not survive to the sheet, and
-    neither must the emphasis be lost, so the two are separated here and put
-    back together as weighted runs at draw time.
-    """
-    plain, mask, bold, i = [], [], False, 0
-    s = str(s)
-    while i < len(s):
-        if s[i:i + 2] == "**":
-            bold = not bold
-            i += 2
-            continue
-        plain.append(s[i])
-        mask.append(bold)
-        i += 1
-    return "".join(plain), mask
-
-
-def _mask_runs(mask, a, b):
-    """Group mask[a:b] into (start, end, bold) runs of one weight each."""
-    runs, i = [], a
-    while i < b:
-        j = i
-        while j < b and mask[j] == mask[i]:
-            j += 1
-        runs.append((i, j, mask[i]))
-        i = j
-    return runs
-
-
 def _fit_size(s, px, size, track_ratio=0.10, floor=11) -> float:
     """Shrink a headline until it fits its column. Long names must not clip."""
     while size > floor and _w(s, size, size * track_ratio) > px:
@@ -220,57 +187,6 @@ def _grow_bar(x, y, w, h, fill, delay, *, stroke=None, sw=0.8) -> str:
             f'fill="{fill}"{st}>{grow("width", w, delay)}</rect>')
 
 
-def _grow_col(x, base, w, h, fill, delay) -> str:
-    """A column that grows upward off the axis.
-
-    grow() animates one attribute from zero, which is wrong for a rect anchored
-    at its bottom: growing height alone extends it downward. So y is animated
-    alongside it. Both keep their final value as the base attribute.
-    """
-    y = base - h
-    a = (f'<animate attributeName="y" from="{base:.1f}" to="{y:.1f}" dur="0.8s" '
-         f'begin="{delay:.2f}s" fill="freeze" calcMode="spline" '
-         f'keySplines="0.22 1 0.36 1" keyTimes="0;1"/>')
-    return (f'<rect x="{x:.2f}" y="{y:.1f}" width="{w:.2f}" height="{h:.1f}" '
-            f'fill="{fill}">{a}{grow("height", h, delay)}</rect>')
-
-
-def _numbered_note(x, y, px, num, s, t, delay, *, size=10.5, lead=15.5,
-                   gutter=None, color="ink"):
-    """One numbered note, hung off its number. Returns (svg, y after the note).
-
-    Continuation lines indent past the number instead of running back to the
-    margin, which is how a numbered note is set on a real sheet and the only
-    way the reader can tell where note 2 stops and note 3 starts.
-
-    `s` may carry markdown bold markers. They are stripped and redrawn as
-    weighted runs laid end to end at measured x, so the emphasis survives and
-    the markers do not.
-    """
-    # Whitespace is collapsed before the markers are read, because SVG collapses
-    # runs of spaces inside a <text> as well, and a run measured with two spaces
-    # that draws with one puts every later run on the line out of position.
-    plain, mask = _demark(" ".join(str(s).split()))
-    g = _w(f"{num} ", size) if gutter is None else gutter
-    spans = _wrap_spans(plain, px - g, size)
-    body = text(x, y, num, t, size=size, color=color)
-    for k, (a, b) in enumerate(spans):
-        xx, yy = x + g, y + k * lead
-        for rs, re_, bold in _mask_runs(mask, a, b):
-            run = plain[rs:re_]
-            # A <text> drops its own leading space, so the space that follows a
-            # bold run would close the gap between the two words. The advance is
-            # measured on the full run and the space is spent as an offset
-            # instead, which keeps the runs abutting at the right distance.
-            drawn = run.strip(" ")
-            if drawn:
-                lead_px = (len(run) - len(run.lstrip(" "))) * size * CW
-                body += text(xx + lead_px, yy, drawn, t, size=size, color=color,
-                             weight=600 if bold else 400)
-            xx += _w(run, size)
-    return _g(delay, body), y + max(1, len(spans)) * lead
-
-
 # ── formatting ───────────────────────────────────────────────────────────────
 
 def _datestr(v, fmt="%Y-%m-%d") -> str | None:
@@ -282,29 +198,6 @@ def _datestr(v, fmt="%Y-%m-%d") -> str | None:
         return v.strftime(fmt)
     s = str(v)
     return s[:10] if fmt == "%Y-%m-%d" else s
-
-
-def _ago(then, now) -> str | None:
-    """Humanised age, to one unit.
-
-    Coarse on purpose. This lands in a title block field that answers "is this
-    person still working on any of this", and the honest resolution for that
-    question is hours or days. It used to carry a second unit and read "5h 00m
-    ago", which spends four characters implying a precision the question does
-    not have and looks broken on the hour.
-    """
-    if then is None or now is None or not hasattr(then, "strftime"):
-        return None
-    try:
-        secs = (now - then).total_seconds()
-    except TypeError:                    # naive/aware mismatch, not worth a crash
-        return None
-    secs = max(0.0, secs)
-    if secs < 3600:
-        return f"{int(secs // 60)}m ago"
-    if secs < 86400:
-        return f"{int(secs // 3600)}h ago"
-    return f"{int(secs // 86400)}d ago"
 
 
 def _bytes(n) -> str:
@@ -320,11 +213,6 @@ def _bytes(n) -> str:
 
 def _pct(x, places=0) -> str:
     return f"{x * 100:.{places}f}%"
-
-
-def _repo_name(s) -> str:
-    """`owner/repo` and `repo` both name the same part."""
-    return str(s or "").rstrip("/").split("/")[-1]
 
 
 # ── configuration readers ────────────────────────────────────────────────────
@@ -349,61 +237,6 @@ def _status_map(cfg) -> dict:
     st = sorted((cfg.get("status") or []),
                 key=lambda s: -float(s.get("floor") or 0.0))
     return {str(s.get("key")): (i, s) for i, s in enumerate(st)}
-
-
-# ── bill of materials geometry ──────────────────────────────────────────────
-#
-# The one number here anything outside this file depends on is COL_DESC_R, by
-# way of description_lines() and notes_capacity(): build.py rejects text that
-# would overflow the description column, so the column width and the checks
-# against it cannot disagree.
-
-BOM_W = 900
-BOM_X0, BOM_X1 = 26, 874
-BOM_HEAD_Y = 58                 # header lettering baseline
-BOM_HEAD_RULE = 64
-BOM_BODY_Y = 66                 # top of the first row
-# A row carries the name, then the description as prose, then the tolerance
-# callouts. The description band always reserves its full three lines even when
-# it fills fewer, so the callouts sit on one baseline down the whole sheet.
-BOM_ROW_H = 76
-DESC_LEAD = 11.5
-DESC_LINES = 3
-COL_ITEM = 46                   # balloon centre
-COL_PN = 66
-COL_DESC, COL_DESC_R = 108, 508
-COL_MATL = 516
-COL_STAT = 632
-COL_COMP0, COL_COMP1 = 726, 866
-
-SUMMARY_SIZE = 8.2
-
-
-def description_lines(text: str) -> int:
-    """How many lines of the description column a description wraps to.
-
-    Exported so build.py can reject one that overflows the row. Measured
-    against the real column width rather than by counting characters, because
-    the wrap is what decides whether the row holds it.
-    """
-    return len(_wrap(str(text), COL_DESC_R - COL_DESC, SUMMARY_SIZE))
-
-
-def notes_capacity() -> int:
-    """How many characters the tolerance-callout run under a row holds.
-
-    The notes are joined with " · " and lettered on one line, so three short
-    notes can still overflow together while each is fine on its own. Nothing
-    was checking that, and groupStat shipped a run reading "Python standa…",
-    which is the same silent ellipsis the summary check exists to prevent.
-    """
-    return int((COL_DESC_R - COL_DESC) / (7.4 * CW + 0.2))
-
-
-def _bom_height(n_rows: int) -> int:
-    # The 54 is the footer band: the status legend, plus clearance for the
-    # sheet number blueprint.sheet() writes into the bottom-right corner.
-    return BOM_BODY_Y + max(1, n_rows) * BOM_ROW_H + 54
 
 
 def todays_note(cfg: dict, data: dict) -> str:
@@ -476,8 +309,11 @@ def _strip_fields(cfg, data):
     bumped by hand and therefore meant only that somebody remembered to bump it.
 
     These five all say something, and three of the five are measured rather than
-    written down: the part counts come off the bill of materials, the push age
-    off the API, and the date off the clock the build ran on.
+    written down: the part counts come off the bill of materials, the push date
+    off the API, and the build date off the clock the build ran on.
+
+    The push is lettered as a date and not as an age. An age is wrong as soon
+    as time passes, and it changed the bytes of the sheet on every run.
     """
     ident = cfg.get("identity") or {}
     projects = cfg.get("projects") or []
@@ -485,14 +321,13 @@ def _strip_fields(cfg, data):
                if str(p.get("status") or "").upper() == "QUALIFIED")
 
     lp = data.get("last_push") or {}
-    age = _ago(lp.get("at"), data.get("generated_at"))
 
     return (
         ("STATUS", str(ident.get("status") or DASH), 2.3),
         ("BASED IN", str(ident.get("location") or DASH), 1.7),
         ("PROJECTS", f"{len(projects)} LISTED, {done} DONE"
          if projects else DASH, 1.6),
-        ("LAST PUSH", (age or DASH).upper(), 1.1),
+        ("LAST PUSH", _datestr(lp.get("at")) or DASH, 1.1),
         ("BUILT", _datestr(data.get("generated_at")) or DASH, 1.4),
     )
 
@@ -598,494 +433,29 @@ def _titleblock(cfg, data, t):
                  sheet_no=_sheet_no("titleblock"))
 
 
-# ── sheet 2: general notes ───────────────────────────────────────────────────
+# ── tags on the part cards ───────────────────────────────────────────────────
 
-# Focus tags are drawn in one muted colour rather than keyed to the language
-# palette. Those colours already mean something two sheets later, where a hatch
-# and a swatch identify a material; reusing them here, where "transformers" is
-# not a material and has no share of anything, would key the reader to a legend
-# that does not exist.
+# Drawn by parts.py in one muted colour rather than keyed to the language
+# palette, because on the same card a hatch in those colours means a language.
 FOCUS_SIZE = 7.4
 FOCUS_TRACK = 0.9
 FOCUS_PAD = 8           # each side of the tag lettering
 FOCUS_H = 17
 FOCUS_GAP = 7           # between tags on a row
-FOCUS_PITCH = 24        # row to row
 
 
-def _focus_strip(x, y, px, areas, t, delay):
-    """The focus areas as outlined tags, wrapping to as many rows as needed.
+# ── sheet 2: material composition ────────────────────────────────────────────
 
-    Returns (svg, y below the last row). Widths come from the monospace metric,
-    so a row is packed against a real measurement and cannot spill past `px`.
-    """
-    out, rows = "", [[]]
-    row_w = 0.0
-    for a in areas:
-        # A tag wider than the whole strip has nowhere to wrap to, so it is cut
-        # to the strip instead of hanging over the frame. Nothing in the config
-        # is close to this; it is here so nothing added later can break out.
-        s = _fit(str(a).upper(), px - 2 * FOCUS_PAD, FOCUS_SIZE, FOCUS_TRACK)
-        w = _w(s, FOCUS_SIZE, FOCUS_TRACK) + 2 * FOCUS_PAD
-        if rows[-1] and row_w + FOCUS_GAP + w > px:
-            rows.append([])
-            row_w = 0.0
-        rows[-1].append((s, w))
-        row_w += w + (FOCUS_GAP if len(rows[-1]) > 1 else 0)
-
-    i = 0
-    for r, row in enumerate(rows):
-        tx = x
-        for s, w in row:
-            d = delay + i * 0.04
-            out += _g(d, f'<rect x="{tx:.1f}" y="{y + r * FOCUS_PITCH:.1f}" '
-                         f'width="{w:.1f}" height="{FOCUS_H}" rx="2" '
-                         f'fill="none" stroke="{t["rule"]}" '
-                         f'stroke-width="0.9"/>')
-            out += _g(d, caps(tx + w / 2, y + r * FOCUS_PITCH + 11.5, s, t,
-                              size=FOCUS_SIZE, track=FOCUS_TRACK,
-                              anchor="middle", color="soft"))
-            tx += w + FOCUS_GAP
-            i += 1
-    return out, y + (len(rows) - 1) * FOCUS_PITCH + FOCUS_H
-
-
-def _general(cfg, data, t):
-    W = 900
-    x0, x1 = 26, 874
-    span = x1 - x0
-
-    about = cfg.get("about") or {}
-    # The body is wrapped in profile.toml for editing, not for the sheet, so the
-    # file's own line breaks are collapsed out before it is re-wrapped to the
-    # measured column width.
-    body = " ".join(" ".join(str(s) for s in (about.get("body") or [])).split())
-    points = [str(p) for p in (about.get("points") or []) if str(p).strip()]
-    areas = [str(a) for a in (cfg.get("focus") or []) if str(a).strip()]
-
-    out, y = "", 60
-    if body:
-        for i, line in enumerate(_wrap(body, span, 13)):
-            out += _g(D_LETTER + i * 0.05, text(x0, y, line, t, size=13))
-            y += 19
-        y += 6
-
-    if points:
-        if body:
-            out += _drawn_rule(x0, y, x1, y, t, D_RULE, w=0.8, dur=0.8)
-            y += 24
-        # One gutter for the whole block, sized to the widest number, so the
-        # notes hang off a single margin instead of stepping right at note 10.
-        gutter = _w(f"{len(points)}. ", 10.5)
-        for i, p in enumerate(points):
-            svg, y = _numbered_note(x0, y, span, f"{i + 1}.", p, t,
-                                    D_DATA + i * 0.08, gutter=gutter)
-            out += svg
-            y += 8
-        y += 6
-
-    if areas:
-        out += _drawn_rule(x0, y, x1, y, t, D_RULE + 0.08, w=0.8, dur=0.8)
-        y += 20
-        out += _g(D_LETTER + 0.2, caps(x0, y, "FOCUS", t, size=7, track=1.1))
-        y += 12
-        svg, y = _focus_strip(x0, y, span, areas, t, D_DATA + 0.3)
-        out += svg
-
-    # The day's field note. It used to have a sheet of its own at the bottom of
-    # the page; the sheet is gone and the note is not, because a rotating line in
-    # the owner's own voice is the one thing on this drawing that says a person
-    # is behind it. Set apart from the points above by a rule so it reads as an
-    # annotation rather than a fourth point.
-    note = todays_note(cfg, data)
-    if note:
-        if body or points or areas:
-            out += _drawn_rule(x0, y, x1, y, t, D_RULE + 0.12, w=0.8, dur=0.8)
-            y += 20
-        out += _g(D_LETTER + 0.3, caps(x0, y, "FIELD NOTE", t, size=7, track=1.1))
-        y += 14
-        for i, line in enumerate(_wrap(note, span, 10.5)):
-            out += _g(D_DATA + 0.4 + i * 0.05,
-                      text(x0, y, line, t, size=10.5, color="soft"))
-            y += 15
-
-    if not (body or points or areas or note):
-        out += _nodata(x0, 60, span, 46, t, label="NO GENERAL NOTES")
-        y = 106
-
-    H = int(y + 34)                       # clears the sheet number in the corner
-    return sheet(W, H, t, out, label="GENERAL NOTES",
-                 sheet_no=_sheet_no("general"))
-
-
-# ── sheet 3: bill of materials ───────────────────────────────────────────────
-
-def _bom(cfg, data, t):
-    projects = list(cfg.get("projects") or [])
-    n = len(projects)
-    H = _bom_height(n)
-    statuses = _status_map(cfg)
-
-    # One hatch per distinct material, angle by first appearance. The completion
-    # bar reuses its row's material hatch, so a part's progress is literally
-    # drawn in the stuff the part is made of.
-    #
-    # A finished part is the exception: its bar is green. Completion is the one
-    # figure on the sheet a reader scans for, and "done" is worth being able to
-    # see without reading the status column. The hatch keeps the material's own
-    # angle and only changes colour, so the row still says what it is made of.
-    # Green is taken from the ground table, which is the same green the status
-    # mark already uses, so the two agree rather than being two greens.
-    langs, defs = [], ""
-    for p in projects:
-        lang = str(p.get("lang") or "")
-        if lang and lang not in langs:
-            langs.append(lang)
-    for i, lang in enumerate(langs):
-        c = _lang_color(cfg, lang, t, spare_at=i)
-        angle = HATCH_ANGLES[i % len(HATCH_ANGLES)]
-        defs += defs_hatch(i, c, angle=angle, gap=4.5, w=1.0)
-        defs += defs_hatch(f"g{i}", t["green"], angle=angle, gap=4.5, w=1.0)
-    # For a finished part with no material recorded at all.
-    defs += defs_hatch("gx", t["green"], angle=45, gap=4.5, w=1.0)
-
-    out = ""
-    heads = ((COL_ITEM, "ITEM", "middle"), (COL_PN, "DES", "start"),
-             (COL_DESC, "DESCRIPTION", "start"), (COL_MATL, "MATL", "start"),
-             (COL_STAT, "STATUS", "start"), (COL_COMP0, "COMPLETION", "start"))
-    out += _g(D_LETTER, "".join(
-        caps(x, BOM_HEAD_Y, s, t, size=7.4, track=1.2, anchor=a)
-        for x, s, a in heads))
-    # Heavier under the header, hairlines between rows. Standard table weight.
-    out += _drawn_rule(BOM_X0, BOM_HEAD_RULE, BOM_X1, BOM_HEAD_RULE, t, D_RULE,
-                       w=1.6, color="rule", dur=0.9)
-
-    if not projects:
-        out += _nodata(BOM_X0, BOM_BODY_Y + 10, BOM_X1 - BOM_X0,
-                       BOM_ROW_H - 16, t, label="NO PARTS LISTED")
-        return sheet(BOM_W, H, t, out, defs=defs, label="BILL OF MATERIALS",
-                     sheet_no=_sheet_no("bom"))
-
-    changed = _repo_name((data.get("last_push") or {}).get("repo")).casefold()
-    cloud = ""
-    mark_last_push = bool((cfg.get("bom") or {}).get("mark_last_push", False))
-
-    for i, p in enumerate(projects):
-        ty = BOM_BODY_Y + i * BOM_ROW_H
-        d = D_DATA + i * 0.05
-        if i:
-            out += _g(D_RULE + 0.15 + i * 0.02,
-                      rule(BOM_X0, ty, BOM_X1, ty, t, w=0.6, opacity=0.75))
-
-        out += _g(d, balloon(COL_ITEM, ty + 19, i + 1, t, r=8.5))
-        out += _g(d, text(COL_PN, ty + 22, str(p.get("pn") or DASH), t, size=9,
-                          color="soft", track=0.4))
-
-        name = str(p.get("name") or DASH)
-        out += _g(d, text(COL_DESC, ty + 17, _fit(name, COL_DESC_R - COL_DESC,
-                                                  12, 0.2), t, size=12,
-                          weight=700, track=0.2))
-        # The description, as one run of prose. It used to be a clipped line
-        # in `soft` with a smaller `why` underneath in `faint`, and the two
-        # weights made a single description look like two competing ones.
-        description = " ".join(str(p.get("description") or "").split())
-        for k, line in enumerate(
-                _wrap(description, COL_DESC_R - COL_DESC,
-                      SUMMARY_SIZE)[:DESC_LINES]):
-            out += _g(d + 0.05 + k * 0.03,
-                      text(COL_DESC, ty + 30 + k * DESC_LEAD, line, t,
-                           size=SUMMARY_SIZE, color="soft"))
-        # Tolerance callouts: the project's own notes, run out right-aligned
-        # under the description the way a tolerance block sits under a feature.
-        notes = [str(x) for x in (p.get("notes") or []) if str(x).strip()][:3]
-        if notes:
-            run = " · ".join(notes)
-            out += _g(d + 0.1,
-                      text(COL_DESC_R, ty + 32 + DESC_LINES * DESC_LEAD,
-                           _fit(run, COL_DESC_R - COL_DESC, 7.4, 0.2), t,
-                           size=7.4, color="faint", anchor="end", track=0.2))
-
-        lang = str(p.get("lang") or "")
-        if lang:
-            hi = langs.index(lang)
-            lc = _lang_color(cfg, lang, t, spare_at=hi)
-            out += _g(d, f'<rect x="{COL_MATL}" y="{ty+11}" width="17" '
-                         f'height="12" fill="url(#h{hi})" stroke="{lc}" '
-                         f'stroke-width="0.9"/>')
-            out += _g(d, text(COL_MATL + 24, ty + 21,
-                              _fit(lang, COL_STAT - COL_MATL - 30, 9), t,
-                              size=9))
-        else:
-            hi = None
-            out += _g(d, text(COL_MATL, ty + 21, DASH, t, size=9,
-                              color="faint"))
-
-        key = str(p.get("status") or "")
-        rank, entry = statuses.get(key, (len(STATUS_COLORS) - 1, {}))
-        scol = STATUS_COLORS[min(rank, len(STATUS_COLORS) - 1)]
-        out += _g(d, text(COL_STAT, ty + 22, entry.get("mark") or "○", t,
-                          size=11, color=scol))
-        out += _g(d, caps(COL_STAT + 15, ty + 21, _fit(key or DASH, 72, 8, 0.8),
-                          t, size=8, track=0.8, color="ink"))
-
-        # ── completion, dimensioned ─────────────────────────────────────────
-        # The one figure on the sheet that is a measurement, so it is drawn the
-        # way a measurement is drawn: a dimension line across the full column
-        # with the value broken into it, and a hatched bar underneath showing
-        # how much of the run is filled.
-        try:
-            frac = min(1.0, max(0.0, float(p.get("completion") or 0.0)))
-        except (TypeError, ValueError):
-            frac = 0.0
-        span = COL_COMP1 - COL_COMP0
-        out += _g(d + 0.12, dim(COL_COMP0, COL_COMP1, ty + 26, _pct(frac), t))
-        out += _g(d + 0.12,
-                  f'<rect x="{COL_COMP0}" y="{ty+31}" width="{span}" '
-                  f'height="7" fill="{t["fill"]}" stroke="{t["rule"]}" '
-                  f'stroke-width="0.7"/>')
-        if frac > 0:
-            # rank 0 is the top of the configured status vocabulary, whatever it
-            # is called, so renaming QUALIFIED does not quietly turn the green
-            # off.
-            done = rank == 0
-            if done:
-                fillref = f"url(#hg{hi})" if hi is not None else "url(#hgx)"
-                stroke = t["green"]
-            else:
-                fillref = f"url(#h{hi})" if hi is not None else t["accent"]
-                stroke = _lang_color(cfg, lang, t, spare_at=hi or 0) if lang \
-                    else t["accent"]
-            out += _grow_bar(COL_COMP0, ty + 31, span * frac, 7, fillref,
-                             d + 0.3, stroke=stroke, sw=0.7)
-
-        # ── revision cloud ──────────────────────────────────────────────────
-        # Off by default: [bom] mark_last_push in profile.toml. The mark itself
-        # is genuine drafting practice, a scalloped outline around whatever
-        # moved since the last issue. But red is the loudest thing on the sheet
-        # and it lands on a different row every day, so it reads as an alarm
-        # rather than a note. LAST PUSH in the title block strip states the
-        # same fact calmly, so nothing is lost by leaving this off.
-        #
-        # The flag used to read "REV G" off a hand-bumped identity field.
-        # That field is gone, along with everything else on these sheets
-        # that had to be remembered rather than measured, so the flag now
-        # says what the mark actually means.
-        if mark_last_push and changed and name.casefold() == changed:
-            cloud = revcloud(BOM_X0 + 4, ty + 3, BOM_X1 - BOM_X0 - 8,
-                             BOM_ROW_H - 8, t, delay=D_DATA + n * 0.05 + 0.35)
-            flag = "LATEST"
-            cloud += _g(D_DATA + n * 0.05 + 0.8,
-                        f'<rect x="816" y="{ty+4}" width="46" height="13" '
-                        f'rx="1.5" fill="{t["ground"]}" stroke="{t["red"]}" '
-                        f'stroke-width="1"/>'
-                        f'<text x="839" y="{ty+13.5}" fill="{t["red"]}" '
-                        f'font-size="7.5" text-anchor="middle" '
-                        f'letter-spacing="0.8" font-weight="700">'
-                        f'{esc(flag)}</text>')
-
-    body_end = BOM_BODY_Y + n * BOM_ROW_H
-    out += _g(D_RULE + 0.2, rule(BOM_X0, body_end, BOM_X1, body_end, t, w=1.2))
-    out += cloud
-
-    # Footer: the status vocabulary, so the marks in the STATUS column are
-    # readable without the README next to it.
-    legend, lx = "", BOM_X0
-    for skey, (rank, entry) in sorted(statuses.items(), key=lambda kv: kv[1][0]):
-        c = STATUS_COLORS[min(rank, len(STATUS_COLORS) - 1)]
-        legend += text(lx, body_end + 22, entry.get("mark") or "", t, size=9,
-                       color=c)
-        legend += caps(lx + 12, body_end + 21, skey, t, size=7, track=0.9)
-        lx += 22 + _w(skey, 7, 0.9)
-    legend += caps(BOM_X1, body_end + 21, f"{n} PARTS", t, size=7, track=1.1,
-                   anchor="end")
-    out += _g(D_LETTER + 0.4, legend)
-
-    return sheet(BOM_W, H, t, out, defs=defs, label="BILL OF MATERIALS",
-                 sheet_no=_sheet_no("bom"))
-
-
-# ── sheet 4: frameworks ──────────────────────────────────────────────────────
-#
-# A cross-reference matrix: frameworks down the side, the parts of the bill of
-# materials across the top, a mark where one uses the other. Drawings carry
-# matrices like this because the list form ("project X uses A, B and C") hides
-# the thing worth knowing, which is the shape of the columns. What recurs, what
-# is used once, and which parts share a stack with which.
-#
-# The two bands are the sheet. BUNDLED ships with the platform: SwiftUI is on
-# every Mac and the Node standard library arrives with Node, so using it costs
-# nothing and installs nothing. INSTALLED you have to go and fetch, and then
-# keep fetching: a lock file, a version to pin, a thing that can break on a
-# Tuesday.
-#
-# Six of the ten parts have nothing at all in the INSTALLED band, and the sheet
-# does not have to claim that in words. Those six columns are visibly empty. It
-# is the one fact on this profile best made by drawing it and then saying
-# nothing, so the footer only counts what the marks already show.
-#
-# Column heads are set vertically. Ten columns across 620px is 62px each and
-# `aggregateAnalytics` is 18 characters; rotating is what a real matrix does
-# with a long column head, and it is the only fitting that does not abbreviate
-# a project's name down to its designator.
-
-FW_ROW_H = 17
-FW_LABEL_W = 214        # framework names, down the left
-FW_MARK = 7.5           # side of the filled square
-FW_HEAD_H = 108         # rotated column heads
-FW_BAND_GAP = 20        # between the two bands
-FW_BAND_LABEL_H = 18    # the band's own heading, above its rows
-
-
-def _fw_bands(cfg):
-    """[(band label, [(framework, [parts])])], bundled first, then installed.
-
-    A band with no entries is dropped rather than drawn as a heading over
-    nothing. An `on` name that matches no part is dropped here; build.py
-    rejects that case outright, so reaching it means validation was skipped.
-    """
-    by_name = {str(p.get("name") or ""): p for p in (cfg.get("projects") or [])}
-    bands = [("BUNDLED WITH THE PLATFORM", True), ("INSTALLED", False)]
-    out = []
-    for label, bundled in bands:
-        rows = []
-        for fw in cfg.get("frameworks") or []:
-            if bool(fw.get("bundled")) is not bundled:
-                continue
-            parts = [by_name[str(n)] for n in (fw.get("on") or [])
-                     if str(n) in by_name]
-            rows.append((fw, parts))
-        if rows:
-            out.append((label, rows))
-    return out
-
-
-def _frameworks(cfg, data, t):
-    W = 900
-    x0, x1 = 26, 874
-    projects = list(cfg.get("projects") or [])
-    bands = _fw_bands(cfg)
-
-    head_y = 50
-    if not projects or not bands:
-        return sheet(W, 200, t,
-                     _nodata(x0, head_y, x1 - x0, 90, t,
-                             label="NO FRAMEWORKS LISTED"),
-                     label="FRAMEWORKS", sheet_no=_sheet_no("frameworks"))
-
-    grid_x = x0 + FW_LABEL_W
-    col_w = (x1 - grid_x) / len(projects)
-    body_y = head_y + FW_HEAD_H + 10
-
-    # Every band costs its own heading as well as its rows, and leaving that
-    # out of the height put the footer 36px below the frame, printed over the
-    # zone marks in the margin.
-    n_rows = sum(len(rows) for _l, rows in bands)
-    grid_h = (n_rows * FW_ROW_H + (len(bands) - 1) * FW_BAND_GAP
-              + len(bands) * FW_BAND_LABEL_H)
-    H = int(body_y + grid_h + 62)
-
-    out = ""
-
-    # ── column heads, set vertically, and the rule they sit on ─────────────
-    for j, p in enumerate(projects):
-        cx = grid_x + (j + 0.5) * col_w
-        d = D_LETTER + j * 0.03
-        label = str(p.get("name") or DASH)
-        out += _g(d, f'<g transform="rotate(-90 {cx:.1f} {body_y - 14:.1f})">'
-                  + text(cx + 4, body_y - 11.4,
-                         _fit(label, FW_HEAD_H - 16, 7.6), t, size=7.6)
-                  + '</g>')
-        out += _g(d, caps(cx, body_y - 4, p.get("pn") or DASH, t, size=6,
-                          track=0.6, anchor="middle"))
-    out += _drawn_rule(x0, body_y, x1, body_y, t, D_RULE, w=1.3, color="rule")
-
-    # A faint column rule the full height of the grid, so the eye can run down
-    # a project without losing its place across nineteen rows.
-    for j in range(len(projects) + 1):
-        gx = grid_x + j * col_w
-        out += _g(D_RULE + 0.15,
-                  rule(gx, body_y, gx, body_y + grid_h, t, color="grid",
-                       w=0.9))
-
-    # ── the bands ───────────────────────────────────────────────────────────
-    y = body_y
-    used_installed = set()
-    for b, (band_label, rows) in enumerate(bands):
-        if b:
-            y += FW_BAND_GAP
-            out += _drawn_rule(x0, y - FW_BAND_GAP / 2, x1,
-                               y - FW_BAND_GAP / 2, t, D_RULE + 0.2, w=1.0,
-                               color="rule")
-        out += _g(D_LETTER + 0.1 + b * 0.06,
-                  caps(x0, y + 12, band_label, t, size=6.8, track=1.2,
-                       color="soft"))
-        y += FW_BAND_LABEL_H
-
-        for i, (fw, parts) in enumerate(rows):
-            ry = y + i * FW_ROW_H
-            d = D_DATA + (b * 0.3) + i * 0.035
-            if i:
-                out += _g(D_RULE + 0.1,
-                          rule(x0, ry - 3, x1, ry - 3, t, w=0.5, opacity=0.5))
-            out += _g(d, text(x0, ry + 8,
-                              _fit(str(fw.get("name") or DASH),
-                                   FW_LABEL_W - 32, 8.2), t, size=8.2))
-            # How many parts use it, right up against the grid. A framework
-            # used once and one used three times are different facts and the
-            # marks alone make you count them.
-            out += _g(d + 0.08,
-                      text(grid_x - 12, ry + 8, str(len(parts)), t, size=7.4,
-                           color="soft" if parts else "faint", anchor="end"))
-
-            for part in parts:
-                if not fw.get("bundled"):
-                    used_installed.add(str(part.get("name")))
-                try:
-                    j = projects.index(part)
-                except ValueError:
-                    continue
-                cx = grid_x + (j + 0.5) * col_w
-                c = _lang_color(cfg, part.get("lang"), t, spare_at=j)
-                out += _g(d + 0.1,
-                          f'<rect x="{cx - FW_MARK / 2:.1f}" '
-                          f'y="{ry + 4 - FW_MARK / 2:.1f}" width="{FW_MARK}" '
-                          f'height="{FW_MARK}" fill="{c}" stroke="{c}" '
-                          f'stroke-width="0.8" rx="0.8">'
-                          + fade(d + 0.1) + '</rect>')
-        y += len(rows) * FW_ROW_H
-
-    out += _drawn_rule(x0, y + 2, x1, y + 2, t, D_RULE + 0.3, w=1.2,
-                       color="rule")
-
-    # ── footer ──────────────────────────────────────────────────────────────
-    #
-    # The count is derived from the marks, not written down beside them, so the
-    # sentence and the drawing cannot disagree. It deliberately says less than
-    # the sheet does: the six empty columns are the argument, and a footer that
-    # restated them would be explaining a picture that works.
-    bare = [p for p in projects if str(p.get("name")) not in used_installed]
-    fy = y + 26
-    out += _g(D_DATA + 0.7,
-              text(x0, fy, f"{len(bare)} of {len(projects)} install nothing "
-                           f"at all", t, size=8.2, weight=600))
-    out += _g(D_LETTER + 0.5,
-              text(x1, fy, "a mark is coloured by the part's own language",
-                   t, size=6.9, color="faint", anchor="end"))
-    return sheet(W, H, t, out, label="FRAMEWORKS",
-                 sheet_no=_sheet_no("frameworks"))
-
-
-# ── sheet 5: material composition ────────────────────────────────────────────
-
-# These two used to be 440 wide and sat side by side in a markdown table. GitHub
-# keeps a two column table at two columns on a phone, so each of them landed in
-# half of an already narrow column and rendered at 119px, which was worse than
-# what the phone layouts were written to fix. The table is gone and both sheets
-# are full width like the rest of the set.
-#
-# The floor stays: it stops the pair looking needlessly mismatched when one has
-# little to show.
+# The least height the sheet is drawn at, however short its legend is.
 SIDE_MIN_H = 248
+
+
+def _composition_note(cfg) -> str:
+    """The footnote saying how the mix was counted, for whichever mode is set."""
+    by_bytes = str((cfg.get("languages") or {}).get("weighting")
+                   or "equal").lower() == "bytes"
+    how = "weighted by bytes" if by_bytes else "each repo weighted equally"
+    return f"{how} · generated and vendored excluded"
 
 
 def _composition(cfg, data, t):
@@ -1180,121 +550,11 @@ def _composition(cfg, data, t):
     foot_y = legend_y + max(0, rows - 1) * 19 + 24
     out += _g(D_LETTER + 0.45,
               text(x0, foot_y,
-                   "each repo weighted equally · generated and vendored "
-                   "excluded", t, size=6.9, color="faint"))
+                   _composition_note(cfg), t, size=6.9, color="faint"))
 
     H = max(SIDE_MIN_H, int(foot_y + 28))
     return sheet(W, H, t, out, defs=defs, label="MATERIAL COMPOSITION",
                  sheet_no=_sheet_no("composition"))
-
-
-# ── sheet 6: toolbox ─────────────────────────────────────────────────────────
-#
-# What gets reached for, and what for. This replaced a thirty-day push-activity
-# chart, which measured how often the account was busy and said nothing about
-# what any of it was. A bar chart of pushes is a chart about diligence; this is
-# a chart about work.
-#
-# The rule for the middle column is that it says what the tool does in THIS
-# work. "Python: a general purpose language" is a row that could sit on anyone's
-# profile, which is the definition of a row not worth drawing. Every entry here
-# has to name the thing that would not exist without it.
-#
-# The right-hand column cites parts from the bill of materials by name, and
-# build.py rejects a name that is not on it, so the two sheets cannot drift out
-# of agreement. A tool used somewhere off this drawing set letters as such
-# rather than being given a citation it does not have.
-
-TB_ROW_H = 26
-TB_SWATCH = 15
-TB_TOOL_X = 22          # from x0, past the swatch
-TB_TOOL_W = 118
-TB_FOR_X = 146
-TB_FOR_W = 420
-TB_ON_X = 578
-
-
-def _toolbox(cfg, data, t):
-    W = 900
-    x0, x1 = 26, 874
-    tools = list(cfg.get("tools") or [])
-
-    head_y = 54
-    body_y = head_y + 22
-    H = int(body_y + max(1, len(tools)) * TB_ROW_H + 52)
-
-    # Hatches are keyed to the language palette, and to the same colour that
-    # language carries on the composition sheet, so a reader who learned that
-    # Python is this blue two sheets ago is not re-taught it here.
-    defs = ""
-    for i, tool in enumerate(tools):
-        lang = tool.get("lang")
-        if lang:
-            defs += defs_hatch(i, _lang_color(cfg, lang, t, spare_at=i),
-                               angle=HATCH_ANGLES[i % len(HATCH_ANGLES)],
-                               gap=4.5, w=1.1)
-
-    out = ""
-    if not tools:
-        return sheet(W, 200, t,
-                     _nodata(x0, 60, x1 - x0, 90, t, label="NO TOOLS LISTED"),
-                     label="TOOLBOX", sheet_no=_sheet_no("toolbox"))
-
-    cols = ((x0 + TB_TOOL_X, "TOOL"), (x0 + TB_FOR_X, "WHAT I USE IT FOR"),
-            (x0 + TB_ON_X, "ON"))
-    out += _g(D_LETTER, "".join(caps(cx, head_y, key, t, size=6.8, track=1.1)
-                                for cx, key in cols))
-    out += _drawn_rule(x0, head_y + 8, x1, head_y + 8, t, D_RULE, w=1.4,
-                       color="rule")
-
-    for i, tool in enumerate(tools):
-        ry = body_y + i * TB_ROW_H + 12
-        d = D_DATA + i * 0.06
-        if i:
-            out += _g(D_RULE + 0.1,
-                      rule(x0, ry - 17, x1, ry - 17, t, w=0.6, opacity=0.6))
-
-        lang = tool.get("lang")
-        if lang:
-            c = _lang_color(cfg, lang, t, spare_at=i)
-            out += _g(d, f'<rect x="{x0:.1f}" y="{ry-9:.1f}" '
-                         f'width="{TB_SWATCH}" height="11" fill="url(#h{i})" '
-                         f'stroke="{c}" stroke-width="0.9"/>')
-        else:
-            # No swatch rather than a grey one. A swatch on this sheet means
-            # "this language has a share of the bar two sheets back", and
-            # OR-Tools does not.
-            out += _g(d, rule(x0 + 3, ry - 3.5, x0 + TB_SWATCH - 3, ry - 3.5,
-                              t, color="faint", w=1.0, opacity=0.7))
-
-        out += _g(d, text(x0 + TB_TOOL_X, ry,
-                          _fit(str(tool.get("name") or DASH), TB_TOOL_W, 9),
-                          t, size=9, weight=600))
-        out += _g(d + 0.04, text(x0 + TB_FOR_X, ry,
-                                 _fit(str(tool.get("for") or DASH), TB_FOR_W,
-                                      8.4), t, size=8.4, color="soft"))
-
-        on = [str(s) for s in (tool.get("on") or []) if str(s).strip()]
-        if on:
-            out += _g(d + 0.08,
-                      text(x0 + TB_ON_X, ry,
-                           _fit(" · ".join(on), x1 - (x0 + TB_ON_X), 7.8), t,
-                           size=7.8, color="soft"))
-        else:
-            out += _g(d + 0.08,
-                      caps(x0 + TB_ON_X, ry, "not on this sheet", t, size=7,
-                           track=0.8))
-
-    fy = body_y + len(tools) * TB_ROW_H + 24
-    out += _g(D_LETTER + 0.4,
-              text(x0, fy, "projects named here are parts on sheet "
-                           f"{CARDS.index('bom') + 1}; the build fails on a "
-                           "name that isn't", t, size=6.9, color="faint"))
-    return sheet(W, H, t, out, defs=defs, label="TOOLBOX",
-                 sheet_no=_sheet_no("toolbox"))
-
-
-# ── entry point ──────────────────────────────────────────────────────────────
 
 
 # ── link chips ───────────────────────────────────────────────────────────────
@@ -1442,25 +702,6 @@ def link_chips(cfg: dict) -> list:
     return out
 
 
-def repo_chips(cfg: dict, t: dict) -> list:
-    """One chip per part that has somewhere to go.
-
-    Parts without a repository are skipped rather than drawn dead. A chip that
-    goes nowhere is worse than no chip, and the written index already explains
-    why those repositories are missing.
-    """
-    out = []
-    for pr in cfg.get("projects") or []:
-        repo = pr.get("repo")
-        if not repo:
-            continue
-        out.append((str(pr.get("pn") or pr.get("name")).lower().replace("/", "-"),
-                    str(pr.get("name")), str(pr.get("pn") or pr.get("name")),
-                    repo, _lang_color(cfg, pr.get("lang"), t)))
-    return out
-
-
-
 # A chip row left on its own floats in the middle of the page, belonging to
 # neither the sheet above nor the one below. A label and a short leader fixes
 # that, which is what a drawing would do anyway.
@@ -1478,8 +719,6 @@ def repo_chips(cfg: dict, t: dict) -> list:
 # fine as long as no rule fragment goes with them.
 #
 # The rail is a plain <img>, not an anchor. Only the chips are links.
-
-SHEET_W = 900
 
 
 def chip_rail(width: float, t: dict, *, label: str = "") -> str:
@@ -1544,11 +783,7 @@ _NARROW_RENDERERS: dict = {}
 
 _RENDERERS = {
     "titleblock": _titleblock,
-    "general": _general,
-    "bom": _bom,
-    "frameworks": _frameworks,
     "composition": _composition,
-    "toolbox": _toolbox,
 }
 
 
@@ -1572,17 +807,13 @@ def has_narrow(name: str) -> bool:
     return name in _NARROW_RENDERERS
 
 
-# The phone layouts live in their own modules. They are a second full set of
-# layouts, not a tweak of these, and putting them here would have doubled the
-# length of the longest file in the repo.
+# The phone layouts live in their own module. They are a second full set of
+# layouts, not a tweak of these.
 #
-# They do `import cards` and reach helpers through the module at call time
+# It does `import cards` and reaches helpers through the module at call time
 # rather than `from cards import ...` at import time, because this import runs
 # while cards is still being defined and a from-import would bind names that do
 # not exist yet.
-for _mod in ("narrow", "narrow_bom"):
-    try:
-        _m = __import__(_mod)
-    except ModuleNotFoundError:
-        continue                      # layout not written yet; wide is the fallback
-    _NARROW_RENDERERS.update(getattr(_m, "RENDERERS", {}))
+import narrow as _narrow  # noqa: E402
+
+_NARROW_RENDERERS.update(_narrow.RENDERERS)
