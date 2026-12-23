@@ -184,7 +184,7 @@ status     = "QUALIFIED"
 completion = 1.00
 description = "Shows my running Claude Code agents as little characters in a pixel-art room, so I can tell at a glance who's working and who's waiting on me. It only reads hook metadata and can't touch an agent, so it's safe to leave open."
 notes      = ["reads hook metadata only", "871 tests / 87 suites green"]
-repo       = "https://github.com/henrykanaskie/animAgent"
+private    = "private repository"
 
 [[projects]]
 pn         = "TUL-02"
