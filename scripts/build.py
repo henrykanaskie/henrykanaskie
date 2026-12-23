@@ -39,8 +39,8 @@ README = ROOT / "README.md"
 
 RAW = "https://raw.githubusercontent.com/henrykanaskie/henrykanaskie/main/assets"
 
-# Labels on the two chip rails. They read as drawing furniture, so they are set
-# in the same small caps as the zone letters rather than as a sentence.
+# The label on the chip rail. It reads as drawing furniture, so it is set in
+# the same small caps as the zone letters rather than as a sentence.
 LINK_LABEL = "REFERENCES"
 
 # GitHub renders a README into an 846 CSS pixel column on a desktop profile page

@@ -18,16 +18,14 @@ Three rules run through every card:
     is not. Every layout here accumulates y downward and the frame closes under
     whatever it ended up with.
 
-2.  Missing data draws as a voided field. Any channel can be down: the launch
-    API, the ISS API, GitHub, all of it. The honest drafting answer to an empty
-    field is a dashed box reading NO DATA. Never a fabricated value, and never
-    a card left off the set. The one exception is the audio channel, which is
-    off by configuration rather than broken, so it is omitted entirely.
+2.  Missing data draws as a voided field. GitHub's API can be down.
+    The honest drafting answer to an empty field is N/A, or a dashed box where
+    the language bar would be. Never a fabricated value, and never a card left
+    off the set.
 
 3.  Nothing on these sheets is a joke. The character is supposed to come from
     real mechanisms doing something charming with true data: completion drawn
-    as an actual dimension, the ISS track drawn from the orbit's real
-    inclination, each material given its own section hatch.
+    as an actual dimension, each material given its own section hatch.
 
 Text metrics: an SVG loaded through <img> cannot measure text, so column fits
 are computed from the monospace advance width (0.60 em for every family in

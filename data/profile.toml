@@ -65,8 +65,8 @@ points = [
 #
 #  Change a bound here and the check moves with it.
 #
-#  The QUALIFIED floor is 0.95 and not 0.90 on purpose. Two projects here sit at
-#  exactly 0.90, which is the number I would give someone who asked, and it is
+#  The QUALIFIED floor is 0.95 and not 0.90 on purpose. A project can sit at
+#  0.90, which is the number I would give someone who asked, and it is
 #  not the same claim as "done". A vocabulary that rounds 90% up to DONE is a
 #  vocabulary that cannot be trusted on the rows where it says DONE.
 

@@ -133,8 +133,8 @@ So a project at `completion = 0.30` cannot be `CONCEPT`, and one at `0.96` canno
 `FLIGHT`. This is deliberate: it stops the sheet drifting into optimism, where
 everything is somehow "in flight" forever.
 
-The QUALIFIED floor is `0.95` rather than `0.90` on purpose. Two projects here sit at
-exactly `0.90`, which is the number you would give somebody who asked, and it is not
+The QUALIFIED floor is `0.95` rather than `0.90` on purpose. A project can sit at
+`0.90`, which is the number you would give somebody who asked, and it is not
 the same claim as "done". A vocabulary that rounds 90% up to DONE cannot be trusted on
 the rows where it says DONE.
 
@@ -270,8 +270,8 @@ not ten.
 ### Every channel degrades, none of them break the build
 
 This is the important property. If an upstream service is down, rate limited, slow, or
-returns something unparseable, that channel renders as a dashed **`NO DATA`** cell and
-`build.py` still exits 0. The other channels are unaffected and the rest of the drawing
+returns something unparseable, that channel renders as empty (a dashed **`NO LANGUAGE DATA`**
+cell for the language bar, `N/A` in the title block) and `build.py` still exits 0. The other channels are unaffected and the rest of the drawing
 renders normally.
 
 That is why the workflow does *not* wrap the build in `continue-on-error`: transient API
@@ -330,7 +330,7 @@ to `profile.toml` does not reach it.
 
 ## Troubleshooting
 
-**A card shows `NO DATA` every day.** The channel's upstream is failing consistently, not
+**A card shows `NO LANGUAGE DATA` or `N/A` every day.** The channel's upstream is failing consistently, not
 transiently. Run `python3 scripts/build.py` locally and read the warning it prints for that
 channel.
 
